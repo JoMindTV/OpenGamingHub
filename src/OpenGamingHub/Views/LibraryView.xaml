@@ -1,0 +1,166 @@
+
+<UserControl x:Class="OpenGamingHub.Views.LibraryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+
+        <Style x:Key="GameCardButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="True"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+
+                        <Border x:Name="CardBorder"
+                                Background="#202630"
+                                BorderBrush="#303A48"
+                                BorderThickness="2"
+                                CornerRadius="13"
+                                Padding="0"
+                                RenderTransformOrigin="0.5,0.5">
+
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="CardScale"
+                                                ScaleX="1"
+                                                ScaleY="1"/>
+                            </Border.RenderTransform>
+
+                            <ContentPresenter/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsKeyboardFocused"
+                                     Value="True">
+
+                                <Setter TargetName="CardBorder"
+                                        Property="BorderBrush"
+                                        Value="#65A9FF"/>
+
+                                <Setter TargetName="CardBorder"
+                                        Property="BorderThickness"
+                                        Value="3"/>
+
+                                <Setter TargetName="CardBorder"
+                                        Property="Background"
+                                        Value="#29394D"/>
+
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="CardScale"
+                                                Storyboard.TargetProperty="ScaleX"
+                                                To="1.08"
+                                                Duration="0:0:0.16">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="CardScale"
+                                                Storyboard.TargetProperty="ScaleY"
+                                                To="1.08"
+                                                Duration="0:0:0.16">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="CardScale"
+                                                Storyboard.TargetProperty="ScaleX"
+                                                To="1"
+                                                Duration="0:0:0.16"/>
+
+                                            <DoubleAnimation
+                                                Storyboard.TargetName="CardScale"
+                                                Storyboard.TargetProperty="ScaleY"
+                                                To="1"
+                                                Duration="0:0:0.16"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+
+                            </Trigger>
+
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="CardBorder"
+                                        Property="Background"
+                                        Value="#29394D"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed"
+                                     Value="True">
+                                <Setter TargetName="CardBorder"
+                                        Property="Background"
+                                        Value="#354A63"/>
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+
+        <StackPanel Margin="48,38,48,35">
+
+            <TextBlock Text="DEINE SPIELE"
+                       FontSize="11"
+                       FontWeight="Bold"
+                       Foreground="#83B9FF"/>
+
+            <TextBlock Text="Spielebibliothek"
+                       FontSize="36"
+                       FontWeight="Bold"
+                       Margin="0,9,0,8"/>
+
+            <TextBlock Text="Alle deine Spiele an einem Ort."
+                       FontSize="15"
+                       Foreground="#929CAB"
+                       Margin="0,0,0,30"/>
+
+            <DockPanel Margin="0,0,0,18">
+
+                <TextBlock Text="ALLE SPIELE"
+                           FontSize="13"
+                           FontWeight="Bold"
+                           Foreground="#F4F5F7"
+                           VerticalAlignment="Center"/>
+
+                <TextBlock Text="DEMO-BIBLIOTHEK"
+                           DockPanel.Dock="Right"
+                           FontSize="10"
+                           Foreground="#7E8998"
+                           VerticalAlignment="Center"/>
+
+            </DockPanel>
+
+            <WrapPanel x:Name="GameGrid"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Stretch"/>
+
+        </StackPanel>
+
+    </ScrollViewer>
+
+</UserControl>

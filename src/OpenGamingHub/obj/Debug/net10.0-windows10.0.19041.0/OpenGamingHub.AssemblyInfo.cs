@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyDescriptionAttribute("OpenGamingHub desktop launcher")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0+6584d418e5e3f2651686c45b354dc5d2a6f0d72299a6416afb26c116bfddb76d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0+84ca6692f74577be86c20fa5ec90f8799310f7d8")]
 [assembly: System.Reflection.AssemblyProductAttribute("OpenGamingHub")]
 [assembly: System.Reflection.AssemblyTitleAttribute("OpenGamingHub")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.1.0.0")]

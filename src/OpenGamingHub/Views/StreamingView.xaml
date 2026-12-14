@@ -1,0 +1,53 @@
+<UserControl x:Class="OpenGamingHub.Views.StreamingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="48,38,48,35">
+            <TextBlock Text="STREAMING UND REMOTE PLAY"
+                       FontSize="11" FontWeight="Bold"
+                       Foreground="#83B9FF"/>
+
+            <TextBlock Text="Streaming"
+                       FontSize="36" FontWeight="Bold"
+                       Margin="0,9,0,8"/>
+
+            <TextBlock Text="Spiele auf deinen anderen Geräten."
+                       FontSize="15" Foreground="#929CAB"
+                       Margin="0,0,0,35"/>
+
+            <Border Background="#202630" CornerRadius="14" Padding="25">
+                <StackPanel>
+                    <TextBlock Text="APOLLO HOST"
+                               FontSize="11" FontWeight="Bold"
+                               Foreground="#929CAB"/>
+
+                    <TextBlock Text="Apollo"
+                               FontSize="24" FontWeight="Bold"
+                               Margin="0,12,0,5"/>
+
+                    <TextBlock Text="Streaming-Host für Remote Play."
+                               Foreground="#929CAB"/>
+
+                    <TextBlock Text="Noch nicht verbunden"
+                               Foreground="#E5B66A"
+                               Margin="0,15,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="#202630" CornerRadius="14"
+                    Padding="25" Margin="0,18,0,0">
+                <StackPanel>
+                    <TextBlock Text="CLIENTS"
+                               FontSize="11" FontWeight="Bold"
+                               Foreground="#929CAB"/>
+                    <TextBlock Text="Moonlight"
+                               FontSize="22" FontWeight="SemiBold"
+                               Margin="0,12,0,5"/>
+                    <TextBlock Text="Verbindungen und Clients werden später hier verwaltet."
+                               Foreground="#929CAB" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
