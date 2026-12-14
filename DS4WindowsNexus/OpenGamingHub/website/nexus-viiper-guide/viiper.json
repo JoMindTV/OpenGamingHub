@@ -1,0 +1,284 @@
+{
+  "title": "VIIPER Driver & Virtual Controller Setup",
+  "type": "page",
+  "version": "0.4",
+  "page_settings": {
+    "hide_title": "yes",
+    "page_layout": "elementor_header_footer",
+    "background_background": "classic",
+    "background_color": "#0b151b"
+  },
+  "content": [
+    {
+      "id": "e910019",
+      "elType": "container",
+      "isInner": false,
+      "settings": {
+        "css_classes": "nx-box nx-root",
+        "content_width": "full",
+        "html_tag": "div"
+      },
+      "elements": [
+        {
+          "id": "e910005",
+          "elType": "container",
+          "isInner": false,
+          "settings": {
+            "css_classes": "nx-box wrap page-top",
+            "content_width": "full",
+            "html_tag": "div"
+          },
+          "elements": [
+            {
+              "id": "e910001",
+              "elType": "widget",
+              "widgetType": "text-editor",
+              "settings": {
+                "_css_classes": "nx-leaf",
+                "editor": "<p class=\"crumb\"><a href=\"/\">Home</a> / <a href=\"/drivers/\">Drivers</a> / VIIPER</p>"
+              },
+              "elements": []
+            },
+            {
+              "id": "e910002",
+              "elType": "widget",
+              "widgetType": "text-editor",
+              "settings": {
+                "_css_classes": "nx-leaf",
+                "editor": "<p class=\"eyebrow\">Virtual Controller Backend</p>"
+              },
+              "elements": []
+            },
+            {
+              "id": "e910003",
+              "elType": "widget",
+              "widgetType": "heading",
+              "settings": {
+                "_css_classes": "nx-leaf",
+                "title": "VIIPER Driver &amp; Virtual Controller Setup",
+                "header_size": "h1"
+              },
+              "elements": []
+            },
+            {
+              "id": "e910004",
+              "elType": "widget",
+              "widgetType": "text-editor",
+              "settings": {
+                "_css_classes": "nx-leaf",
+                "editor": "<p class=\"lead\">Understand Alia5 VIIPER, install its official Windows release, and choose the right setup for your version of DS4Windows Nexus.</p>"
+              },
+              "elements": []
+            }
+          ]
+        },
+        {
+          "id": "e910018",
+          "elType": "container",
+          "isInner": false,
+          "settings": {
+            "css_classes": "nx-box wrap page-body",
+            "content_width": "full",
+            "html_tag": "div"
+          },
+          "elements": [
+            {
+              "id": "e910017",
+              "elType": "container",
+              "isInner": false,
+              "settings": {
+                "css_classes": "nx-box article",
+                "content_width": "full",
+                "html_tag": "div"
+              },
+              "elements": [
+                {
+                  "id": "e910006",
+                  "elType": "widget",
+                  "widgetType": "heading",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "title": "What Is VIIPER?",
+                    "header_size": "h2"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e910007",
+                  "elType": "widget",
+                  "widgetType": "text-editor",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "editor": "<p><strong>VIIPER — Virtual Input over IP EmulatoR</strong> is an open-source project maintained by <a href=\"https://github.com/Alia5/VIIPER\" target=\"_blank\" rel=\"noopener\">Alia5</a>. It creates virtual input devices that applications can control through a local or network API. On Windows, USBIP provides the driver layer that makes a virtual USB controller visible to games.</p><p>VIIPER is a virtual output backend. It does not pair your physical controller, replace its USB cable or Bluetooth driver, or make every generic gamepad compatible with Nexus. Use <a href=\"/supported-controllers/\">Supported Controllers</a> for physical input compatibility.</p>"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e910008",
+                  "elType": "widget",
+                  "widgetType": "heading",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "title": "Check Your Nexus Version First",
+                    "header_size": "h2"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e910009",
+                  "elType": "widget",
+                  "widgetType": "text-editor",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "editor": "<table><thead><tr><th>Nexus Build</th><th>VIIPER Backend</th><th>Setup Route</th></tr></thead><tbody><tr><td>Existing V1.0 Beta</td><td>hbashton fork with Nexus-specific integration</td><td>Use that beta’s matching setup. Alia5 v0.9.0 is not a drop-in replacement.</td></tr><tr><td>Alia5 Migration Preview</td><td>Alia5/VIIPER</td><td>Use Check Latest / Set Up Alia5 VIIPER in Controller and Driver Setup.</td></tr></tbody></table><p><strong>Migration status:</strong> the Alia5 integration is a test preview. It has not been declared the first stable Nexus release. See <a href=\"/changelog/\">Release Notes</a> and use the download that matches your build.</p>"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e91000a",
+                  "elType": "widget",
+                  "widgetType": "heading",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "title": "Official VIIPER Downloads",
+                    "header_size": "h2"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e91000b",
+                  "elType": "widget",
+                  "widgetType": "text-editor",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "editor": "<p>At the guide’s last verification on 7 November 2026, Alia5’s latest stable release was <strong>v0.9.0</strong>. Check the official release page for the current version. Choose <code>viiper-windows-amd64.exe</code> for Windows x64, or the ARM64 executable for a native ARM64 environment. Nexus’s migration preview itself targets Windows x64.</p><p>Version 0.9.0 includes signed Windows binaries, an in-process installer, a <code>--no-tray</code> option, installer and updater changes, a stuck-key fix, and DS4 gyro constant corrections. Those upstream changes do not establish compatibility with every Nexus feature.</p>"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e91000c",
+                  "elType": "widget",
+                  "widgetType": "button",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "text": "Open Official VIIPER Releases ↗",
+                    "link": {
+                      "url": "https://github.com/Alia5/VIIPER/releases/latest"
+                    },
+                    "button_type": "success"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e91000d",
+                  "elType": "widget",
+                  "widgetType": "heading",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "title": "Set Up The Nexus Migration Preview",
+                    "header_size": "h2"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e91000e",
+                  "elType": "widget",
+                  "widgetType": "text-editor",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "editor": "<ol><li>Back up your Nexus profiles and extract the preview into its own folder.</li><li>Install the <a href=\"https://dotnet.microsoft.com/en-us/download/dotnet/10.0\">Microsoft .NET 10 Desktop Runtime for Windows x64</a> if needed. This smaller package does not bundle the runtime.</li><li>Open Nexus → Controller and Driver Setup → <strong>Check Latest / Set Up Alia5 VIIPER</strong>.</li><li>Setup checks GitHub’s latest stable Alia5 release, chooses the Windows x64 executable and verifies its published SHA-256 before placing it in Nexus’s separate backend folder.</li><li>If required, setup downloads the verified USBIP 0.9.8.1 installer. Approve the Windows administrator prompt and restart Windows when requested.</li><li>Select Xbox 360, DualShock 4, DualSense or DualSense Edge output, start the controller service and test input and feedback.</li></ol><p>The preview uses its own VIIPER executable directory and authenticated loopback ports. USBIP is a shared Windows driver: upgrading it can affect another mapper or the previous Nexus beta. Keep the previous package and do not assume that changing only the Nexus folder rolls back Windows drivers.</p>"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e91000f",
+                  "elType": "widget",
+                  "widgetType": "heading",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "title": "What The Preview Supports",
+                    "header_size": "h2"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e910010",
+                  "elType": "widget",
+                  "widgetType": "text-editor",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "editor": "<table><thead><tr><th>Feature</th><th>Migration Preview</th></tr></thead><tbody><tr><td>Xbox 360, DualShock 4, DualSense, DualSense Edge output</td><td>Standard upstream API integration; Windows and controller testing required.</td></tr><tr><td>Basic game rumble and supported lightbar feedback</td><td>Mapped from upstream feedback packets; test the physical controller and connection.</td></tr><tr><td>Xbox One / Series and Switch 2 virtual output</td><td>Unavailable in this first preview. Choose a supported mode explicitly.</td></tr><tr><td>Fork-specific native game adaptive-trigger and advanced haptics passthrough</td><td>Unavailable; upstream 0.9.0 does not expose the same contracts.</td></tr><tr><td>Virtual speaker, microphone and audio sidecars</td><td>Unavailable. Use the physical controller’s audio device where supported.</td></tr><tr><td>Local Trigger Lab and Audio Haptics</td><td>Separate Nexus features; physical-controller testing remains necessary.</td></tr></tbody></table><p>Existing profiles are preserved. A profile selecting an unavailable output must be changed deliberately; the app should not silently substitute another controller identity.</p>"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e910011",
+                  "elType": "widget",
+                  "widgetType": "heading",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "title": "VIIPER, USBIP And ViGEmBus",
+                    "header_size": "h2"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e910012",
+                  "elType": "widget",
+                  "widgetType": "text-editor",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "editor": "<p><strong>VIIPER</strong> supplies the virtual device implementation and API. <strong>USBIP</strong> supplies the Windows USB/IP driver path used by this integration. <strong>ViGEmBus</strong> is a separate legacy virtual-controller framework used by older DS4Windows branches.</p><p>The Nexus Alia5 preview does not require ViGEmBus for its standard VIIPER outputs. Other applications on your computer may still depend on ViGEmBus; do not remove a working driver merely because Nexus uses another backend. Review the <a href=\"/drivers/\">Drivers And Requirements</a> page before changing shared Windows components.</p>"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e910013",
+                  "elType": "widget",
+                  "widgetType": "heading",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "title": "Troubleshoot Setup And Output",
+                    "header_size": "h2"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e910014",
+                  "elType": "widget",
+                  "widgetType": "text-editor",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "editor": "<ul><li><strong>GitHub check or download fails:</strong> check connectivity and retry setup. A failed API check, missing digest or checksum mismatch must not install an unverified fallback.</li><li><strong>VIIPER downloaded but output is not ready:</strong> complete USBIP setup, restart Windows if requested, then refresh setup.</li><li><strong>Controller is physically missing:</strong> test its cable, Bluetooth pairing and enabled input family. Reinstalling VIIPER does not repair physical pairing.</li><li><strong>Existing profile fails:</strong> verify its selected virtual output. Xbox One/Series and Switch 2 output are not enabled in this preview.</li><li><strong>Native audio or adaptive triggers no longer pass through:</strong> those fork-specific paths are unavailable in this migration preview. Local controller tests are separate from native game feedback.</li><li><strong>Double input:</strong> review optional HidHide configuration and keep Nexus permitted to read the physical controller.</li></ul><p>For help, include your Nexus version, VIIPER version, Windows version, controller model, USB/Bluetooth connection, chosen output and reproduction steps. Review diagnostic exports before sharing.</p>"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e910015",
+                  "elType": "widget",
+                  "widgetType": "heading",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "title": "Related Guides",
+                    "header_size": "h2"
+                  },
+                  "elements": []
+                },
+                {
+                  "id": "e910016",
+                  "elType": "widget",
+                  "widgetType": "text-editor",
+                  "settings": {
+                    "_css_classes": "nx-leaf",
+                    "editor": "<p><a href=\"/drivers/\">Drivers And Requirements</a> · <a href=\"/get-started/\">Get Started</a> · <a href=\"/docs/advanced/\">Virtual Output Settings</a> · <a href=\"/docs/trigger-lab/\">Trigger Lab</a> · <a href=\"/docs/audio-haptics/\">Audio Haptics</a> · <a href=\"/troubleshoot/\">Troubleshooting</a></p><p>Upstream sources: <a href=\"https://github.com/Alia5/VIIPER\">Alia5/VIIPER</a> · <a href=\"https://github.com/Alia5/VIIPER/releases/tag/v0.9.0\">v0.9.0 Release Notes</a> · <a href=\"https://github.com/vadimgrn/usbip-win2\">usbip-win2</a>. VIIPER is developed by Alia5 and its contributors; Nexus integration is maintained by EmuCores.</p>"
+                  },
+                  "elements": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

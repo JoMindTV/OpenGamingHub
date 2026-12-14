@@ -1,0 +1,41 @@
+<Window x:Class="DS4WinWPF.DS4Forms.NexusFeedbackSetupWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="DualSense setup" Width="940" Height="850" MinWidth="620" MinHeight="460" WindowStartupLocation="CenterOwner" Style="{DynamicResource NexusDialogStyle}">
+ <Window.Resources><Style TargetType="Button" BasedOn="{StaticResource BridgeSecondaryButtonStyle}"/></Window.Resources>
+ <DockPanel Margin="24">
+  <StackPanel DockPanel.Dock="Top"><TextBlock Text="Set Up Your Controller" FontSize="26" FontWeight="SemiBold"/><TextBlock x:Name="deviceText" Style="{StaticResource BridgeSectionDescriptionStyle}" Margin="0,8,0,18"/></StackPanel>
+  <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,14,0,0"><Button Content="Close" IsCancel="True"/></WrapPanel>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="0,0,12,0">
+   <Border Style="{StaticResource BridgeCardStyle}"><StackPanel>
+    <TextBlock Text="One click. A profile made for this controller." Style="{StaticResource BridgeSectionTitleStyle}"/>
+    <TextBlock Text="Setup copies your current mappings into a new profile and applies it to this controller. Your original profile stays available in Profiles." Style="{StaticResource BridgeSectionDescriptionStyle}"/>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <TextBlock Text="Immersive · recommended" FontSize="17" FontWeight="SemiBold"/>
+     <TextBlock Grid.Column="2" Text="PlayStation Output" FontSize="17" FontWeight="SemiBold"/>
+     <TextBlock Grid.Row="1" Text="Xbox 360 output for games, audio-driven grip haptics at 50%, gentle resistance on both triggers and mint Nexus lighting. Game sound stays on your normal speakers or headset." Style="{StaticResource BridgeSectionDescriptionStyle}" Margin="0,8,0,16"/>
+     <TextBlock Grid.Row="1" Grid.Column="2" Text="DualSense or Edge output for compatible games, with local trigger effects and audio haptics. Native game trigger and audio passthrough is unavailable in this preview." Style="{StaticResource BridgeSectionDescriptionStyle}" Margin="0,8,0,16"/>
+     <Button Grid.Row="2" x:Name="immersiveButton" Content="Apply immersive setup" Click="Immersive_Click" MinHeight="40" Style="{StaticResource BridgePrimaryButtonStyle}"/>
+     <Button Grid.Row="2" Grid.Column="2" x:Name="nativeButton" Content="Use PlayStation Output" Click="Native_Click" MinHeight="40"/>
+    </Grid>
+   </StackPanel></Border>
+   <Border Style="{StaticResource BridgeCardStyle}"><StackPanel>
+    <TextBlock Text="Check Feedback" Style="{StaticResource BridgeSectionTitleStyle}"/>
+    <TextBlock Text="No game or music is required. Pull L2/R2 during the trigger check. Each check restores your profile when it ends." Style="{StaticResource BridgeSectionDescriptionStyle}"/>
+    <WrapPanel x:Name="testActions"><Button Content="Test Rumble" Click="Grips_Click" Margin="0,0,10,10"/><Button Content="Test Audio Haptics" Click="AudioHaptics_Click" Margin="0,0,10,10"/><Button Content="Test Triggers" Click="Triggers_Click" Margin="0,0,10,10"/><Button Content="Test Lightbar" Click="Lightbar_Click" Margin="0,0,10,10"/><Button Content="Stop" Click="Stop_Click" Margin="0,0,0,10"/></WrapPanel>
+    <TextBlock x:Name="edgeHint" Text="DualSense Edge: set both rear trigger stops to full travel for adaptive effects. Your onboard profile must also allow trigger effects." TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundColor}"/>
+    <TextBlock x:Name="notice" Text="Choose a setup above, or test your current settings." TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{DynamicResource AccentColor}"/>
+   </StackPanel></Border>
+   <Border Style="{StaticResource BridgeCardStyle}"><StackPanel>
+    <TextBlock Text="Controller Status" Style="{StaticResource BridgeSectionTitleStyle}"/>
+    <TextBlock x:Name="summaryText" TextWrapping="Wrap" LineHeight="23"/>
+   </StackPanel></Border>
+   <Expander Header="Troubleshooting" IsExpanded="False" Margin="0,12,0,0">
+    <StackPanel Margin="0,14,0,0">
+     <WrapPanel x:Name="advancedTestActions"><Button Content="Test Weapon Effect" Click="Weapon_Click" Margin="0,0,10,10"/><Button Content="Test Trigger Vibration" Click="Vibration_Click" Margin="0,0,10,10"/></WrapPanel><Button Content="Copy Diagnostics" Click="Copy_Click" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+     <TextBlock x:Name="statusText" TextWrapping="Wrap" LineHeight="23"/>
+     <TextBlock Text="These details describe software activity. Use the checks above to confirm the physical response." Style="{StaticResource BridgeSectionDescriptionStyle}" Margin="0,12,0,0"/>
+    </StackPanel>
+   </Expander>
+  </StackPanel></ScrollViewer>
+ </DockPanel>
+</Window>

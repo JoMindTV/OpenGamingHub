@@ -1,0 +1,26 @@
+<Window xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:local="clr-namespace:DS4WinWPF.DS4Forms" xmlns:lex="http://wpflocalizeextension.codeplex.com" x:Class="DS4WinWPF.DS4Forms.RenameProfileWindow" lex:LocalizeDictionary.DesignCulture="" lex:ResxLocalizationProvider.DefaultAssembly="DS4Windows" lex:ResxLocalizationProvider.DefaultDictionary="Strings" mc:Ignorable="d" Title="{lex:Loc RenameProfileWin.WinTitle}" Width="560" MinWidth="440" SizeToContent="Height" ResizeMode="NoResize" Style="{DynamicResource NexusDialogStyle}" Closed="Window_Closed" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Style TargetType="Button" BasedOn="{StaticResource NexusEditorButtonStyle}"/>
+        <Style TargetType="ComboBox" BasedOn="{StaticResource NexusEditorComboStyle}"/>
+        <Style TargetType="TextBox" BasedOn="{StaticResource NexusTextBoxStyle}"/>
+        <Style TargetType="CheckBox" BasedOn="{StaticResource NexusCheckBoxStyle}"/>
+        <Style TargetType="GroupBox" BasedOn="{StaticResource NexusGroupStyle}"/>
+        <Style TargetType="xctk:IntegerUpDown" BasedOn="{StaticResource NexusIntegerUpDownStyle}"/>
+        <Style TargetType="xctk:DoubleUpDown" BasedOn="{StaticResource NexusDoubleUpDownStyle}"/>
+        <Style TargetType="xctk:DecimalUpDown" BasedOn="{StaticResource NexusDecimalUpDownStyle}"/>
+        <Style TargetType="xctk:SByteUpDown" BasedOn="{StaticResource NexusSByteUpDownStyle}"/>
+        <Style TargetType="xctk:UIntegerUpDown" BasedOn="{StaticResource NexusUIntegerUpDownStyle}"/>
+        <Style TargetType="RadioButton" BasedOn="{StaticResource NexusRadioStyle}"/>
+    </Window.Resources>
+    <DockPanel x:Name="mainDockPanel" Margin="24">
+        <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button x:Name="cancelBtn" Content="{lex:Loc Cancel}" Click="CancelBtn_Click" MinWidth="100" MinHeight="40" IsCancel="True" Margin="0,0,10,0"/>
+            <Button x:Name="confirmBtn" Content="{lex:Loc Confirm}" Click="ConfirmBtn_Click" MinWidth="110" MinHeight="40" IsDefault="True" Style="{StaticResource BridgePrimaryButtonStyle}"/>
+        </WrapPanel>
+        <StackPanel>
+            <TextBlock Text="Profile name" Style="{StaticResource BridgeSectionTitleStyle}"/>
+            <TextBlock Text="{lex:Loc RenameProfileWin.TypeNewProfileName}" TextWrapping="Wrap" Margin="0,6,0,16" Foreground="{DynamicResource MutedForegroundColor}"/>
+            <TextBox Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}" MinHeight="40" AutomationProperties.Name="Profile name"/>
+        </StackPanel>
+    </DockPanel>
+</Window>

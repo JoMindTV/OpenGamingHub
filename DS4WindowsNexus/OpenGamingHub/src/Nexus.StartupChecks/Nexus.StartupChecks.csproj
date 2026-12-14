@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../DS4WindowsTests/AudioHapticsSourceRecoveryTests.cs" Link="Audio/AudioHapticsSourceRecoveryTests.cs"/>
+    <Compile Include="../DS4Windows/NexusGithubUpdates.cs" Link="Updates/NexusGithubUpdates.cs"/>
+    <Compile Include="../DS4WindowsTests/NexusGithubUpdatesTests.cs" Link="Updates/NexusGithubUpdatesTests.cs"/>
+    <Compile Include="../DS4Windows/NexusSpeakerRoutePolicy.cs" Link="Audio/NexusSpeakerRoutePolicy.cs"/>
+    <Compile Include="../DS4WindowsTests/NexusSpeakerRoutePolicyTests.cs" Link="Audio/NexusSpeakerRoutePolicyTests.cs"/>
+
+    <Compile Include="../DS4Windows/NexusLightbarReportComposer.cs" Link="Feedback/NexusLightbarReportComposer.cs" />
+    <Compile Include="../DS4WindowsTests/NexusLightbarReportComposerTests.cs" Link="Feedback/NexusLightbarReportComposerTests.cs" />
+    <PackageReference Include="Concentus" Version="2.2.2" />
+    <Compile Include="../DS4Windows/NexusBluetoothHapticsCarrier.cs" Link="Audio/NexusBluetoothHapticsCarrier.cs" />
+    <Compile Include="../DS4WindowsTests/NexusBluetoothHapticsCarrierTests.cs" Link="Audio/NexusBluetoothHapticsCarrierTests.cs" />
+    <Compile Include="../DS4Windows/NexusAudioSampleWriter.cs" Link="Audio/NexusAudioSampleWriter.cs" />
+    <Compile Include="../DS4WindowsTests/NexusAudioSampleWriterTests.cs" Link="Audio/NexusAudioSampleWriterTests.cs" />
+    <Compile Include="../DS4Windows/NexusTimedRumbleTest.cs" Link="Feedback/NexusTimedRumbleTest.cs" />
+    <Compile Include="../DS4WindowsTests/NexusTimedRumbleTests.cs" Link="Feedback/NexusTimedRumbleTests.cs" />
+    <Compile Include="../DS4Windows/NexusHelpCatalog.cs" Link="Production/NexusHelpCatalog.cs"/>
+    <Compile Include="../DS4WindowsTests/NexusHelpCatalogTests.cs" Link="NexusHelpCatalogTests.cs"/>
+    <Compile Include="../DS4Windows/NexusSetupPolicy.cs" Link="Production/NexusSetupPolicy.cs"/>
+    <Compile Include="../DS4WindowsTests/NexusSetupPolicyTests.cs" Link="NexusSetupPolicyTests.cs"/>
+    <Compile Include="../DS4Windows/NexusLayoutPolicy.cs" Link="Production/NexusLayoutPolicy.cs"/>
+    <Compile Include="../DS4WindowsTests/NexusLayoutPolicyTests.cs" Link="NexusLayoutPolicyTests.cs"/>
+    <Compile Include="../DS4Windows/NexusReleaseTools.cs" Link="Production/NexusReleaseTools.cs"/>
+    <Compile Include="../DS4WindowsTests/NexusReleaseToolsTests.cs" Link="NexusReleaseToolsTests.cs"/>
+    <Compile Include="../DS4Windows/NexusWorkspaceTools.cs" Link="Production/NexusWorkspaceTools.cs"/>
+    <Compile Include="../DS4WindowsTests/NexusWorkspaceToolsTests.cs" Link="NexusWorkspaceToolsTests.cs"/>
+    <Compile Include="../DS4Windows/NexusProfileFiles.cs" Link="Production/NexusProfileFiles.cs"/>
+    <Compile Include="../DS4WindowsTests/NexusProfileFilesTests.cs" Link="NexusProfileFilesTests.cs"/>
+    <Compile Include="../DS4Windows/NexusMaintenance.cs" Link="Production/NexusMaintenance.cs"/>
+    <Compile Include="../DS4WindowsTests/NexusMaintenanceTests.cs" Link="NexusMaintenanceTests.cs"/>
+    <Compile Include="../DS4Windows/NexusEdgeTriggerStatus.cs" Link="Feedback/NexusEdgeTriggerStatus.cs" />
+    <Compile Include="../DS4Windows/NexusSystemAudioSelection.cs" Link="Audio/NexusSystemAudioSelection.cs" />
+    <Compile Include="../DS4WindowsTests/NexusSystemAudioSelectionTests.cs" Link="Audio/NexusSystemAudioSelectionTests.cs" />
+    <Compile Include="../DS4Windows/NexusAudioBacklogPolicy.cs" Link="Audio/NexusAudioBacklogPolicy.cs" />
+    <Compile Include="../DS4WindowsTests/NexusAudioBacklogTests.cs" Link="Audio/NexusAudioBacklogTests.cs" />
+    <Compile Include="../DS4Windows/NexusDualSenseSetup.cs" Link="Setup/NexusDualSenseSetup.cs" />
+    <Compile Include="../DS4WindowsTests/NexusDualSenseSetupTests.cs" Link="Setup/NexusDualSenseSetupTests.cs" />
+    <Compile Include="../DS4Windows/NexusFeedbackPolicy.cs" Link="Feedback/NexusFeedbackPolicy.cs" />
+    <Compile Include="../DS4Windows/NexusPreviewLease.cs" Link="Feedback/NexusPreviewLease.cs" />
+    <Compile Include="../DS4Windows/NexusHapticsTestSignal.cs" Link="Feedback/NexusHapticsTestSignal.cs" />
+    <Compile Include="../DS4Windows/DS4Control/AudioHapticsProcessor.cs" Link="Feedback/AudioHapticsProcessor.cs" />
+    <Compile Include="../DS4WindowsTests/NexusFeedbackTests.cs" Link="Feedback/NexusFeedbackTests.cs" />
+    <Compile Include="../DS4Windows/NexusSettingsSearch.cs" Link="Production/NexusSettingsSearch.cs" />
+    <Compile Include="../DS4Windows/NexusDeviceDiagnostic.cs" Link="Production/NexusDeviceDiagnostic.cs" />
+    <Compile Include="../DS4WindowsTests/NexusSearchAndDeviceDiagnosticTests.cs" Link="NexusSearchAndDeviceDiagnosticTests.cs" />
+    <Compile Include="../DS4Windows/NexusScrollMotion.cs" Link="Production/NexusScrollMotion.cs" />
+    <Compile Include="../DS4Windows/DS4Library/InputDevices/SwitchProCalibrationProtocol.cs" Link="Production/SwitchProCalibrationProtocol.cs" />
+    <Compile Include="../DS4WindowsTests/NexusControllerConnectionTests.cs" Link="NexusControllerConnectionTests.cs" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.6.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.0.4" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.0.4" />
+    <Compile Include="../DS4Windows/NexusProfileHistory.cs" Link="Production/NexusProfileHistory.cs" />
+    <Compile Include="../DS4WindowsTests/NexusProfileHistoryTests.cs" Link="NexusProfileHistoryTests.cs" />
+    <Compile Include="../DS4Windows/NexusXInput.cs" Link="Production/NexusXInput.cs" />
+    <Compile Include="../DS4Windows/NexusLogFilter.cs" Link="Production/NexusLogFilter.cs" />
+    <Compile Include="../DS4WindowsTests/NexusDiagnosticsTests.cs" Link="NexusDiagnosticsTests.cs" />
+    <Compile Include="../DS4Windows/NexusRecoveryPlan.cs" Link="Guided/NexusRecoveryPlan.cs" />
+    <Compile Include="../DS4Windows/NexusHealthCapture.cs" Link="Guided/NexusHealthCapture.cs" />
+    <Compile Include="../DS4Windows/NexusGameProfileStore.cs" Link="Guided/NexusGameProfileStore.cs" />
+    <Compile Include="../DS4Windows/NexusImmersionPresets.cs" Link="Guided/NexusImmersionPresets.cs" />
+    <Compile Include="../DS4Windows/DS4Control/ProfileFeatureSettings.cs" Link="Guided/ProfileFeatureSettings.cs" />
+    <Compile Include="../DS4WindowsTests/NexusGuidedWorkflowTests.cs" Link="Guided/NexusGuidedWorkflowTests.cs" />
+    <!-- Run the real persistence code without loading Windows desktop UI. -->
+    <Compile Include="../DS4Windows/DS4Control/DTOXml/AppSettingsCompatibilityStore.cs" Link="Production/AppSettingsCompatibilityStore.cs" />
+    <Compile Include="../DS4Windows/DS4Control/ProfilePersistence.cs" Link="Production/ProfilePersistence.cs" />
+    <Compile Include="../DS4Windows/NexusFirstRunSetup.cs" Link="Production/NexusFirstRunSetup.cs" />
+    <Compile Include="../DS4WindowsTests/NexusFirstRunPersistenceTests.cs" Link="NexusFirstRunPersistenceTests.cs" />
+  </ItemGroup>
+</Project>

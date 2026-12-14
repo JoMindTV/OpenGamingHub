@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "kPk9DwdM+Tc=",
+  "success": true,
+  "projectFilePath": "E:\\Projekte VS Code\\OpenGamingHub\\src\\OpenGamingHub\\OpenGamingHub.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\jomap\\.nuget\\packages\\microsoft.windows.sdk.net.ref\\10.0.19041.57\\microsoft.windows.sdk.net.ref.10.0.19041.57.nupkg.sha512"
+  ],
+  "logs": []
+}

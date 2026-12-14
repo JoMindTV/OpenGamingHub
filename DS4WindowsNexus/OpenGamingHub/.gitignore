@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/artifacts/
+**/.vs/
+*.user
+*.suo
+*.pdb
+src/extras/*.exe
+src/extras/*.msi
+src/extras/*.zip
+nexus-work/
+**/TestResults/
