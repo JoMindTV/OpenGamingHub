@@ -47,10 +47,11 @@ public sealed class GameArtworkService
         else if (!string.IsNullOrWhiteSpace(game.XboxProductId))
         {
             cacheName = $"xbox_{game.XboxProductId}.img";
-
-            imageUrl = await GetXboxImageUrlAsync(
-                game.XboxProductId,
-                cancellationToken);
+        }
+        else if (!string.IsNullOrWhiteSpace(game.EpicAppName))
+        {
+            cacheName = $"epic_{game.EpicAppName}.img";
+            imageUrl = game.CoverUrl;
         }
 
         if (string.IsNullOrWhiteSpace(cacheName))
@@ -69,17 +70,68 @@ public sealed class GameArtworkService
             return cachePath;
         }
 
-        if (string.IsNullOrWhiteSpace(imageUrl))
+        // Xbox-Bildadresse abrufen.
+        if (!game.SteamAppId.HasValue &&
+            !string.IsNullOrWhiteSpace(game.XboxProductId))
+        {
+            imageUrl = await GetXboxImageUrlAsync(
+                game.XboxProductId,
+                cancellationToken);
+        }
+
+        // Zuerst die ursprüngliche Bildquelle versuchen.
+        if (!string.IsNullOrWhiteSpace(imageUrl))
+        {
+            bool downloaded = await TryDownloadImageAsync(
+                imageUrl,
+                cachePath,
+                cancellationToken);
+
+            if (downloaded)
+            {
+                game.CoverPath = cachePath;
+                return cachePath;
+            }
+        }
+
+        // Fallback: Spiel anhand des Titels bei Steam suchen.
+        string? steamArtworkUrl = await GetSteamArtworkUrlAsync(
+            game.Title,
+            cancellationToken);
+
+        if (string.IsNullOrWhiteSpace(steamArtworkUrl))
         {
             return null;
         }
+
+        bool fallbackDownloaded = await TryDownloadImageAsync(
+            steamArtworkUrl,
+            cachePath,
+            cancellationToken);
+
+        if (!fallbackDownloaded)
+        {
+            return null;
+        }
+
+        game.CoverPath = cachePath;
+        return cachePath;
+    }
+
+    private async Task<string?> GetSteamArtworkUrlAsync(
+        string gameTitle,
+        CancellationToken cancellationToken)
+    {
+        string searchUrl =
+            "https://store.steampowered.com/api/storesearch/" +
+            "?term=" + Uri.EscapeDataString(gameTitle) +
+            "&l=english&cc=US";
 
         try
         {
             using HttpResponseMessage response =
                 await HttpClient.GetAsync(
-                    imageUrl,
-                    HttpCompletionOption.ResponseHeadersRead,
+                    searchUrl,
                     cancellationToken);
 
             if (!response.IsSuccessStatusCode)
@@ -87,22 +139,59 @@ public sealed class GameArtworkService
                 return null;
             }
 
-            byte[] imageBytes =
-                await response.Content.ReadAsByteArrayAsync(
+            await using Stream stream =
+                await response.Content.ReadAsStreamAsync(
                     cancellationToken);
 
-            if (imageBytes.Length == 0)
+            using JsonDocument document =
+                await JsonDocument.ParseAsync(
+                    stream,
+                    cancellationToken: cancellationToken);
+
+            JsonElement root = document.RootElement;
+
+            if (!root.TryGetProperty(
+                    "items",
+                    out JsonElement items) ||
+                items.ValueKind != JsonValueKind.Array)
             {
                 return null;
             }
 
-            await File.WriteAllBytesAsync(
-                cachePath,
-                imageBytes,
-                cancellationToken);
+            // Nur eine exakte Titelübereinstimmung akzeptieren.
+            foreach (JsonElement item in items.EnumerateArray())
+            {
+                if (!item.TryGetProperty(
+                        "name",
+                        out JsonElement nameElement) ||
+                    !item.TryGetProperty(
+                        "id",
+                        out JsonElement idElement))
+                {
+                    continue;
+                }
 
-            game.CoverPath = cachePath;
-            return cachePath;
+                string? resultName = nameElement.GetString();
+
+                if (string.IsNullOrWhiteSpace(resultName) ||
+                    !string.Equals(
+                        resultName.Trim(),
+                        gameTitle.Trim(),
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (!idElement.TryGetInt32(out int appId))
+                {
+                    continue;
+                }
+
+                return
+                    $"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{appId}/library_600x900.jpg";
+            }
+
+            return null;
         }
         catch (OperationCanceledException)
             when (cancellationToken.IsCancellationRequested)
@@ -117,9 +206,67 @@ public sealed class GameArtworkService
         {
             return null;
         }
-        catch (IOException)
+        catch (JsonException)
         {
             return null;
+        }
+    }
+
+    private async Task<bool> TryDownloadImageAsync(
+        string imageUrl,
+        string cachePath,
+        CancellationToken cancellationToken)
+    {
+        if (imageUrl.StartsWith("//"))
+        {
+            imageUrl = "https:" + imageUrl;
+        }
+
+        try
+        {
+            using HttpResponseMessage response =
+                await HttpClient.GetAsync(
+                    imageUrl,
+                    HttpCompletionOption.ResponseHeadersRead,
+                    cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return false;
+            }
+
+            byte[] imageBytes =
+                await response.Content.ReadAsByteArrayAsync(
+                    cancellationToken);
+
+            if (imageBytes.Length == 0)
+            {
+                return false;
+            }
+
+            await File.WriteAllBytesAsync(
+                cachePath,
+                imageBytes,
+                cancellationToken);
+
+            return true;
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (HttpRequestException)
+        {
+            return false;
+        }
+        catch (TaskCanceledException)
+        {
+            return false;
+        }
+        catch (IOException)
+        {
+            return false;
         }
     }
 
@@ -154,16 +301,17 @@ public sealed class GameArtworkService
                     cancellationToken: cancellationToken);
 
             JsonElement root = document.RootElement;
-
             JsonElement product = root;
 
-            // Manche Antworten enthalten ein einzelnes Product.
-            if (root.TryGetProperty("Product", out JsonElement singleProduct))
+            if (root.TryGetProperty(
+                    "Product",
+                    out JsonElement singleProduct))
             {
                 product = singleProduct;
             }
-            // Andere Antworten verwenden ein Products-Array.
-            else if (root.TryGetProperty("Products", out JsonElement products) &&
+            else if (root.TryGetProperty(
+                         "Products",
+                         out JsonElement products) &&
                      products.ValueKind == JsonValueKind.Array &&
                      products.GetArrayLength() > 0)
             {
@@ -215,7 +363,6 @@ public sealed class GameArtworkService
                     ? "https:" + imageUri
                     : imageUri;
 
-                // Bevorzugt das Hochformat-Poster.
                 if (purpose is "Poster" or "BoxArt")
                 {
                     return absoluteUrl;
@@ -225,6 +372,11 @@ public sealed class GameArtworkService
             }
 
             return fallbackImage;
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
         catch (HttpRequestException)
         {

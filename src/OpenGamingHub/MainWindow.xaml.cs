@@ -11,8 +11,10 @@ using OpenGamingHub.Models;
 using OpenGamingHub.Services;
 using OpenGamingHub.Views;
 using System.IO;
-using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
+using System.Diagnostics;
+using System.ComponentModel;
+using OpenGamingHub.Services.GameDetection;
 
 namespace OpenGamingHub;
 
@@ -149,16 +151,105 @@ public partial class MainWindow : Window
         }
     }
 
-    private void PlayGameButton_Click(
-        object sender,
-        RoutedEventArgs e)
+    private void PlayGameButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_selectedGame is null)
+        if (_selectedGame == null)
+        {
+            DetailActionStatus.Text = "Kein Spiel ausgewählt.";
             return;
+        }
 
-        // Die eigentliche Spiele-Startfunktion integrieren wir später.
-        DetailActionStatus.Text =
-            "Die Startfunktion wird noch integriert.";
+        // Steam-Spiel starten
+        if (_selectedGame.SteamAppId.HasValue)
+        {
+            try
+            {
+                string steamUrl =
+                    $"steam://run/{_selectedGame.SteamAppId.Value}";
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = steamUrl,
+                    UseShellExecute = true
+                });
+
+                DetailActionStatus.Text =
+                    "Steam wurde zum Starten des Spiels aufgefordert.";
+
+            }
+            catch (Win32Exception)
+            {
+                DetailActionStatus.Text =
+                    "Steam konnte nicht gestartet werden. Ist Steam installiert?";
+            }
+            catch (InvalidOperationException)
+            {
+                DetailActionStatus.Text =
+                    "Das Spiel konnte nicht gestartet werden.";
+            }
+        }
+        else if (!string.IsNullOrWhiteSpace(_selectedGame.XboxAppId))
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "explorer.exe",
+                    Arguments = $"shell:AppsFolder\\{_selectedGame.XboxAppId}",
+                    UseShellExecute = true
+                });
+
+                DetailActionStatus.Text =
+                    "Xbox-Spiel wurde zum Starten aufgefordert.";
+            }
+            catch (Win32Exception)
+            {
+                DetailActionStatus.Text =
+                    "Das Xbox-Spiel konnte nicht gestartet werden.";
+            }
+            catch (InvalidOperationException)
+            {
+                DetailActionStatus.Text =
+                    "Ungültige Xbox-App-ID.";
+            }
+        }
+        else if (!string.IsNullOrWhiteSpace(_selectedGame.XboxProductId))
+        {
+            DetailActionStatus.Text =
+                "Das Spiel ist noch nicht mit seiner Windows-App-ID verknüpft.";
+        }
+                else if (!string.IsNullOrWhiteSpace(_selectedGame.EpicAppName))
+        {
+            try
+            {
+                string epicUrl =
+                    $"com.epicgames.launcher://apps/{_selectedGame.EpicAppName}?action=launch&silent=true";
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = epicUrl,
+                    UseShellExecute = true
+                });
+
+                DetailActionStatus.Text =
+                    "Epic Games wurde zum Starten des Spiels aufgefordert.";
+            }
+            catch (Win32Exception)
+            {
+                DetailActionStatus.Text =
+                    "Epic Games konnte nicht gestartet werden. Ist der Launcher installiert?";
+            }
+            catch (InvalidOperationException)
+            {
+                DetailActionStatus.Text =
+                    "Das Epic-Games-Spiel konnte nicht gestartet werden.";
+            }
+        }
+        else
+        {
+            DetailActionStatus.Text =
+                "Für dieses Spiel ist noch keine Startmethode hinterlegt.";
+        }
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -172,8 +263,48 @@ public partial class MainWindow : Window
             SettingsButton
         ];
 
-        // Erste Seite anzeigen
         SelectTab(0);
+
+        // Steam-Konto automatisch erkennen und speichern.
+        var steamDiscovery = new SteamAccountDiscoveryService();
+        var steamStore = new SteamAccountStore();
+
+        string? detectedSteamId = steamDiscovery.FindSteamId64();
+        var savedAccount = steamStore.Load();
+
+        if (!string.IsNullOrWhiteSpace(detectedSteamId))
+        {
+            if (savedAccount?.SteamId64 != detectedSteamId)
+            {
+                steamStore.Save(detectedSteamId);
+            }
+
+            Debug.WriteLine(
+                $"Steam-Konto verbunden: {detectedSteamId}");
+        }
+        else if (savedAccount != null)
+        {
+            Debug.WriteLine(
+                $"Gespeichertes Steam-Konto: {savedAccount.SteamId64}");
+        }
+        else
+        {
+            Debug.WriteLine("Kein Steam-Konto verbunden.");
+        }
+        var xboxScanner = new XboxGameScanner();
+        var xboxGames = xboxScanner.Scan();
+
+        Debug.WriteLine("========== XBOX-SCAN ==========");
+        Debug.WriteLine($"Gefundene Spiele: {xboxGames.Count}");
+
+        foreach (var game in xboxGames)
+        {
+            Debug.WriteLine($"Spiel: {game.Title}");
+            Debug.WriteLine($"App-ID: {game.XboxAppId}");
+            Debug.WriteLine($"Installationspfad: {game.InstallPath}");
+        }
+
+        Debug.WriteLine("===============================");
 
         _gamepadInput.Start();
         _scrollTimer.Start();

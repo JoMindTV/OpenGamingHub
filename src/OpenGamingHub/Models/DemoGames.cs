@@ -62,6 +62,7 @@ public static class DemoGames
             Title = "Minecraft",
             Platform = "Xbox",
             XboxProductId = "9NBLGGH2JHXJ",
+            XboxAppId = "Microsoft.MinecraftUWP_8wekyb3d8bbwe!Game",
             Genre = "Sandbox",
             Description = "Baue, entdecke und erschaffe deine eigene Welt.",
             CoverColor = "#416B42",
