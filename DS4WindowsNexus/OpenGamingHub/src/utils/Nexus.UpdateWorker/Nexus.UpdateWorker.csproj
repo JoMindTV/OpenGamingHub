@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable><AssemblyName>Nexus.UpdateWorker</AssemblyName></PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../DS4Windows/NexusReleaseTools.cs" Link="NexusReleaseTools.cs"/>
-    <EmbeddedResource Include="$(NexusUpdatePublicKeyFile)" LogicalName="Nexus.ReleasePublicKey" Condition="'$(NexusUpdatePublicKeyFile)' != '' and Exists('$(NexusUpdatePublicKeyFile)')"/>
-  </ItemGroup>
-</Project>

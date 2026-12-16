@@ -1,78 +1,137 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Management;
-using System.Security;
+using System.Xml;
 using OpenGamingHub.Models;
+using Windows.Management.Deployment;
 
 namespace OpenGamingHub.Services.GameDetection;
 
 public sealed class XboxGameScanner
 {
+    private const string GameLauncherExecutable = "GameLaunchHelper.exe";
+
+    private readonly string _logPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "OpenGamingHub",
+        "xbox-scan.log");
+
     public List<Game> Scan()
     {
         var games = new List<Game>();
+        int packageCount = 0;
+        int manifestCount = 0;
+        int matchingCount = 0;
 
         try
         {
-            using var searcher = new ManagementObjectSearcher(
-                "SELECT Name, InstallLocation, PackageFamilyName, " +
-                "ApplicationUserModelId FROM Win32_InstalledStoreProgram");
+            Directory.CreateDirectory(Path.GetDirectoryName(_logPath)!);
+            File.WriteAllText(_logPath, "Xbox-Scan gestartet\r\n");
 
-            using ManagementObjectCollection results =
-                searcher.Get();
+            var packageManager = new PackageManager();
+            var packages = packageManager.FindPackagesForUser(string.Empty);
 
-            foreach (ManagementObject item in results)
+            foreach (var package in packages)
             {
-                string? name = item["Name"]?.ToString();
-                string? installLocation =
-                    item["InstallLocation"]?.ToString();
+                packageCount++;
 
-                string? packageFamilyName =
-                    item["PackageFamilyName"]?.ToString();
-
-                string? appUserModelId =
-                    item["ApplicationUserModelId"]?.ToString();
-
-                if (string.IsNullOrWhiteSpace(name) ||
-                    string.IsNullOrWhiteSpace(appUserModelId))
+                try
                 {
-                    continue;
+                    string installLocation =
+                        package.InstalledLocation?.Path ?? string.Empty;
+
+                    if (string.IsNullOrWhiteSpace(installLocation))
+                        continue;
+
+                    string manifestPath = Path.Combine(
+                        installLocation, "AppxManifest.xml");
+
+                    if (!File.Exists(manifestPath))
+                        continue;
+
+                    manifestCount++;
+
+                    var document = new XmlDocument();
+                    document.Load(manifestPath);
+
+                    XmlNodeList? applications = document.SelectNodes(
+                        "//*[local-name()='Application']");
+
+                    if (applications == null)
+                        continue;
+
+                    foreach (XmlNode application in applications)
+                    {
+                        string executable =
+                            application.Attributes?["Executable"]?.Value
+                            ?? string.Empty;
+
+                        if (!string.Equals(
+                            Path.GetFileName(executable),
+                            GameLauncherExecutable,
+                            StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        string appId =
+                            application.Attributes?["Id"]?.Value ?? string.Empty;
+
+                        string familyName = package.Id.FamilyName;
+
+                        if (string.IsNullOrWhiteSpace(appId) ||
+                            string.IsNullOrWhiteSpace(familyName))
+                        {
+                            continue;
+                        }
+
+                        XmlNode? visualElements =
+                            application.SelectSingleNode(
+                                "./*[local-name()='VisualElements']");
+
+                        string? displayName =
+                            visualElements?.Attributes?["DisplayName"]?.Value;
+
+                        string title = ResolveTitle(
+                            displayName,
+                            package.Id.Name);
+
+                        string aumid = $"{familyName}!{appId}";
+
+                        games.Add(new Game
+                        {
+                            Title = title,
+                            Platform = "Xbox",
+                            XboxAppId = aumid,
+                            Genre = "Unbekannt",
+                            Description = $"{title} – Xbox-/Store-Spiel",
+                            IsInstalled = true,
+                            InstallPath = installLocation
+                        });
+
+                        matchingCount++;
+
+                        Log($"Spiel erkannt: {title} | {aumid}");
+                    }
                 }
-
-                // Nur Einträge berücksichtigen, die zur
-                // Xbox-App bzw. zu bekannten Xbox-Spielpaketen passen.
-                if (!IsXboxGame(name, packageFamilyName, installLocation))
+                catch (Exception ex)
                 {
-                    continue;
+                    Log($"Paketfehler: {package.Id.Name} | {ex.Message}");
                 }
-
-                games.Add(new Game
-                {
-                    Title = name,
-                    Platform = "Xbox",
-                    XboxAppId = appUserModelId,
-                    Genre = "Unbekannt",
-                    Description = $"{name} – Xbox-Spiel",
-                    IsInstalled = true,
-                    InstallPath = installLocation
-                });
             }
         }
-        catch (ManagementException)
+        catch (Exception ex)
         {
-            // Windows konnte die Installationsdaten nicht liefern.
+            Log($"Scannerfehler: {ex}");
         }
-        catch (UnauthorizedAccessException)
-        {
-            // Fehlende Berechtigungen überspringen.
-        }
-        catch (SecurityException)
-        {
-            // Sicherheitsbeschränkungen überspringen.
-        }
+
+        Log("");
+        Log($"Pakete gefunden: {packageCount}");
+        Log($"Manifeste gelesen: {manifestCount}");
+        Log($"Spiele erkannt: {matchingCount}");
 
         return games
             .GroupBy(
@@ -82,29 +141,33 @@ public sealed class XboxGameScanner
             .ToList();
     }
 
-    private static bool IsXboxGame(
-        string name,
-        string? packageFamilyName,
-        string? installLocation)
+    private static string ResolveTitle(
+        string? displayName,
+        string packageName)
     {
-        // Typische Xbox-Spielinstallationen liegen in
-        // WindowsApps oder einem konfigurierten Gaming-Laufwerk.
-        bool hasGameInstallLocation =
-            !string.IsNullOrWhiteSpace(installLocation) &&
-            (installLocation.Contains(
-                "WindowsApps",
-                StringComparison.OrdinalIgnoreCase) ||
-             installLocation.Contains(
-                "XboxGames",
-                StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(displayName) &&
+            !displayName.StartsWith(
+                "ms-resource:",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return displayName;
+        }
 
-        // Begrenzte Namensprüfung als zusätzlicher Hinweis.
-        bool hasGamePackage =
-            !string.IsNullOrWhiteSpace(packageFamilyName) &&
-            packageFamilyName.Contains(
-                "xbox",
-                StringComparison.OrdinalIgnoreCase);
+        return packageName
+            .Replace('.', ' ')
+            .Replace('_', ' ')
+            .Trim();
+    }
 
-        return hasGameInstallLocation && hasGamePackage;
+    private void Log(string message)
+    {
+        try
+        {
+            File.AppendAllText(_logPath, message + Environment.NewLine);
+        }
+        catch (IOException)
+        {
+            Debug.WriteLine(message);
+        }
     }
 }

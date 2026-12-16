@@ -1,3 +1,6 @@
+
+using System;
+using System.Diagnostics;
 using OpenGamingHub.Models;
 
 namespace OpenGamingHub.Services;
@@ -20,95 +23,182 @@ public sealed class ControllerNavigationService
 
     private GamepadButtons _previousButtons;
 
-private bool _leftStickUp;
-    private bool _leftStickDown;
-    private bool _leftStickLeft;
-    private bool _leftStickRight;
+    private bool _upHeld;
+    private bool _downHeld;
+    private bool _leftHeld;
+    private bool _rightHeld;
 
-private const short StickThreshold = 16000;
+    private long _upNextRepeat;
+    private long _downNextRepeat;
+    private long _leftNextRepeat;
+    private long _rightNextRepeat;
+
+    private const short StickThreshold = 16000;
     private const short ScrollDeadzone = 6000;
 
-// -1 = nach unten scrollen, +1 = nach oben scrollen
+    private const int InitialRepeatDelayMs = 350;
+    private const int RepeatIntervalMs = 120;
+
+    // -1 = nach unten scrollen, +1 = nach oben scrollen
     public double RightStickScroll { get; private set; }
 
     public event Action<ControllerCommand>? CommandReceived;
 
-public ControllerNavigationService(GamepadInputService input)
+    public ControllerNavigationService(GamepadInputService input)
     {
         _input = input;
         _input.StateChanged += OnStateChanged;
     }
 
-private void OnStateChanged(GamepadState? state)
+    private void OnStateChanged(GamepadState? state)
     {
         if (state is null)
         {
             _previousButtons = 0;
 
-_leftStickUp = false;
-            _leftStickDown = false;
-            _leftStickLeft = false;
-            _leftStickRight = false;
+            ResetNavigation();
 
-RightStickScroll = 0;
+            RightStickScroll = 0;
             return;
         }
 
         var buttons = state.Buttons;
 
-// Steuerkreuz: Elementnavigation
-        CheckButton(buttons, GamepadButtons.DPadUp, ControllerCommand.Up);
-        CheckButton(buttons, GamepadButtons.DPadDown, ControllerCommand.Down);
-        CheckButton(buttons, GamepadButtons.DPadLeft, ControllerCommand.Left);
-        CheckButton(buttons, GamepadButtons.DPadRight, ControllerCommand.Right);
+        // D-Pad und linker Stick gemeinsam auswerten
+        // Dadurch wird bei gleichzeitigem Drücken nur einmal navigiert.
 
-// A und B
+        bool upPressed =
+            (buttons & GamepadButtons.DPadUp) != 0 ||
+            state.LeftThumbY > StickThreshold;
+
+        bool downPressed =
+            (buttons & GamepadButtons.DPadDown) != 0 ||
+            state.LeftThumbY < -StickThreshold;
+
+        bool leftPressed =
+            (buttons & GamepadButtons.DPadLeft) != 0 ||
+            state.LeftThumbX < -StickThreshold;
+
+        bool rightPressed =
+            (buttons & GamepadButtons.DPadRight) != 0 ||
+            state.LeftThumbX > StickThreshold;
+
+        // Navigation mit Wiederholung
+        ProcessDirection(
+            upPressed,
+            ref _upHeld,
+            ref _upNextRepeat,
+            ControllerCommand.Up);
+
+        ProcessDirection(
+            downPressed,
+            ref _downHeld,
+            ref _downNextRepeat,
+            ControllerCommand.Down);
+
+        ProcessDirection(
+            leftPressed,
+            ref _leftHeld,
+            ref _leftNextRepeat,
+            ControllerCommand.Left);
+
+        ProcessDirection(
+            rightPressed,
+            ref _rightHeld,
+            ref _rightNextRepeat,
+            ControllerCommand.Right);
+
+        // A und B
         CheckButton(buttons, GamepadButtons.A, ControllerCommand.Confirm);
         CheckButton(buttons, GamepadButtons.B, ControllerCommand.Back);
 
-// LB und RB: Tabnavigation
-        CheckButton(buttons, GamepadButtons.LeftShoulder,
+        // LB und RB: Tabnavigation
+        CheckButton(
+            buttons,
+            GamepadButtons.LeftShoulder,
             ControllerCommand.PreviousSection);
 
-CheckButton(buttons, GamepadButtons.RightShoulder,
+        CheckButton(
+            buttons,
+            GamepadButtons.RightShoulder,
             ControllerCommand.NextSection);
 
-// Linker Stick: Elementnavigation
-        CheckStick(state.LeftThumbY > StickThreshold,
-            ref _leftStickUp, ControllerCommand.Up);
-
-CheckStick(state.LeftThumbY < -StickThreshold,
-            ref _leftStickDown, ControllerCommand.Down);
-
-CheckStick(state.LeftThumbX < -StickThreshold,
-            ref _leftStickLeft, ControllerCommand.Left);
-
-CheckStick(state.LeftThumbX > StickThreshold,
-            ref _leftStickRight, ControllerCommand.Right);
-
-// Rechter Stick: kontinuierliche Scrollsteuerung
+        // Rechter Stick: kontinuierliche Scrollsteuerung
         RightStickScroll = NormalizeScroll(state.RightThumbY);
 
-_previousButtons = buttons;
+        _previousButtons = buttons;
     }
 
-private static double NormalizeScroll(short value)
+    private void ProcessDirection(
+        bool pressed,
+        ref bool wasPressed,
+        ref long nextRepeat,
+        ControllerCommand command)
+    {
+        long now = Stopwatch.GetTimestamp();
+
+        if (!pressed)
+        {
+            wasPressed = false;
+            nextRepeat = 0;
+            return;
+        }
+
+        // Erste Betätigung: sofort navigieren
+        if (!wasPressed)
+        {
+            wasPressed = true;
+
+            CommandReceived?.Invoke(command);
+
+            nextRepeat = now +
+                (long)(InitialRepeatDelayMs *
+                Stopwatch.Frequency / 1000.0);
+
+            return;
+        }
+
+        // Taste wird gehalten: automatisch wiederholen
+        if (now >= nextRepeat)
+        {
+            CommandReceived?.Invoke(command);
+
+            nextRepeat = now +
+                (long)(RepeatIntervalMs *
+                Stopwatch.Frequency / 1000.0);
+        }
+    }
+
+    private void ResetNavigation()
+    {
+        _upHeld = false;
+        _downHeld = false;
+        _leftHeld = false;
+        _rightHeld = false;
+
+        _upNextRepeat = 0;
+        _downNextRepeat = 0;
+        _leftNextRepeat = 0;
+        _rightNextRepeat = 0;
+    }
+
+    private static double NormalizeScroll(short value)
     {
         int absoluteValue = Math.Abs((int)value);
 
-if (absoluteValue <= ScrollDeadzone)
+        if (absoluteValue <= ScrollDeadzone)
             return 0;
 
-double normalized =
+        double normalized =
             (absoluteValue - ScrollDeadzone) /
             (double)(short.MaxValue - ScrollDeadzone);
 
         normalized = Math.Clamp(normalized, 0, 1);
 
-return Math.Sign(value) * normalized;
+        return Math.Sign(value) * normalized;
     }
 
-private void CheckButton(
+    private void CheckButton(
         GamepadButtons current,
         GamepadButtons button,
         ControllerCommand command)
@@ -116,18 +206,7 @@ private void CheckButton(
         bool pressed = (current & button) != 0;
         bool previouslyPressed = (_previousButtons & button) != 0;
 
-if (pressed && !previouslyPressed)
+        if (pressed && !previouslyPressed)
             CommandReceived?.Invoke(command);
-    }
-
-private void CheckStick(
-        bool pressed,
-        ref bool previousState,
-        ControllerCommand command)
-    {
-        if (pressed && !previousState)
-            CommandReceived?.Invoke(command);
-
-        previousState = pressed;
     }
 }

@@ -12,6 +12,161 @@ namespace OpenGamingHub.Services;
 
 public sealed class GameArtworkService
 {
+
+private async Task<string?> GetMicrosoftStoreArtworkUrlAsync(
+    string gameTitle,
+    CancellationToken cancellationToken)
+{
+    string requestUrl =
+        "https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest" +
+        "?market=DE" +
+        "&languages=de-DE%2Cen-US%2Cneutral" +
+        "&platformdependencyname=windows.xbox" +
+        "&productFamilyNames=Games%2CApps" +
+        "&query=" + Uri.EscapeDataString(gameTitle) +
+        "&topProducts=10";
+
+    try
+    {
+        using HttpResponseMessage response =
+            await HttpClient.GetAsync(requestUrl, cancellationToken);
+
+        if (!response.IsSuccessStatusCode)
+            return null;
+
+        await using Stream stream =
+            await response.Content.ReadAsStreamAsync(cancellationToken);
+
+        using JsonDocument document =
+            await JsonDocument.ParseAsync(
+                stream,
+                cancellationToken: cancellationToken);
+
+        JsonElement root = document.RootElement;
+
+        if (!root.TryGetProperty("Results", out JsonElement results) ||
+            results.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        string normalizedTitle = NormalizeArtworkTitle(gameTitle);
+
+        string? bestProductId = null;
+        int bestScore = 0;
+
+        foreach (JsonElement group in results.EnumerateArray())
+        {
+            if (!group.TryGetProperty("Products", out JsonElement products) ||
+                products.ValueKind != JsonValueKind.Array)
+            {
+                continue;
+            }
+
+            foreach (JsonElement product in products.EnumerateArray())
+            {
+                if (!product.TryGetProperty("Title", out JsonElement titleElement) ||
+                    !product.TryGetProperty("ProductId", out JsonElement idElement))
+                {
+                    continue;
+                }
+
+                string? title = titleElement.GetString();
+                string? productId = idElement.GetString();
+
+                if (string.IsNullOrWhiteSpace(title) ||
+                    string.IsNullOrWhiteSpace(productId))
+                {
+                    continue;
+                }
+
+                int score = GetArtworkTitleScore(
+                    normalizedTitle,
+                    NormalizeArtworkTitle(title));
+
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestProductId = productId;
+                }
+            }
+        }
+
+        // Keine ausreichend genaue Übereinstimmung akzeptieren.
+        if (bestProductId == null || bestScore < 80)
+            return null;
+
+        return await GetXboxImageUrlAsync(
+            bestProductId,
+            cancellationToken);
+    }
+    catch (OperationCanceledException)
+        when (cancellationToken.IsCancellationRequested)
+    {
+        throw;
+    }
+    catch (HttpRequestException)
+    {
+        return null;
+    }
+    catch (TaskCanceledException)
+    {
+        return null;
+    }
+    catch (JsonException)
+    {
+        return null;
+    }
+}
+
+private static string NormalizeArtworkTitle(string title)
+{
+    char[] characters = title
+        .ToLowerInvariant()
+        .Select(character =>
+            char.IsLetterOrDigit(character) ? character : ' ')
+        .ToArray();
+
+    return string.Join(
+        " ",
+        new string(characters).Split(
+            (char[]?)null,
+            StringSplitOptions.RemoveEmptyEntries));
+}
+
+private static int GetArtworkTitleScore(
+    string gameTitle,
+    string resultTitle)
+{
+    if (string.Equals(
+            gameTitle,
+            resultTitle,
+            StringComparison.OrdinalIgnoreCase))
+    {
+        return 100;
+    }
+
+    string[] gameWords = gameTitle.Split(
+        ' ',
+        StringSplitOptions.RemoveEmptyEntries);
+
+    string[] resultWords = resultTitle.Split(
+        ' ',
+        StringSplitOptions.RemoveEmptyEntries);
+
+    if (gameWords.Length == 0 || resultWords.Length == 0)
+        return 0;
+
+    int matchingWords = gameWords.Intersect(
+        resultWords,
+        StringComparer.OrdinalIgnoreCase).Count();
+
+    double ratio = (double)matchingWords /
+                   Math.Max(gameWords.Length, resultWords.Length);
+
+    return ratio >= 0.8 ? 80 : 0;
+}
+
     private static readonly HttpClient HttpClient = new()
     {
         Timeout = TimeSpan.FromSeconds(15)
@@ -48,6 +203,11 @@ public sealed class GameArtworkService
         {
             cacheName = $"xbox_{game.XboxProductId}.img";
         }
+        else if (!string.IsNullOrWhiteSpace(game.XboxAppId))
+        {
+            string safeId = game.XboxAppId.Replace('!', '_');
+            cacheName = $"xboxapp_{safeId}.img";
+        }
         else if (!string.IsNullOrWhiteSpace(game.EpicAppName))
         {
             cacheName = $"epic_{game.EpicAppName}.img";
@@ -70,12 +230,18 @@ public sealed class GameArtworkService
             return cachePath;
         }
 
-        // Xbox-Bildadresse abrufen.
-        if (!game.SteamAppId.HasValue &&
-            !string.IsNullOrWhiteSpace(game.XboxProductId))
+        // Xbox: Vorhandene Produkt-ID direkt verwenden.
+        // Andernfalls das Spiel über den Microsoft Store suchen.
+        if (!string.IsNullOrWhiteSpace(game.XboxProductId))
         {
             imageUrl = await GetXboxImageUrlAsync(
                 game.XboxProductId,
+                cancellationToken);
+        }
+        else if (!string.IsNullOrWhiteSpace(game.XboxAppId))
+        {
+            imageUrl = await GetMicrosoftStoreArtworkUrlAsync(
+                game.Title,
                 cancellationToken);
         }
 
@@ -94,18 +260,23 @@ public sealed class GameArtworkService
             }
         }
 
-        // Fallback: Spiel anhand des Titels bei Steam suchen.
-        string? steamArtworkUrl = await GetSteamArtworkUrlAsync(
+        // Microsoft Store zuerst versuchen.
+        string? artworkUrl = await GetMicrosoftStoreArtworkUrlAsync(
             game.Title,
             cancellationToken);
 
-        if (string.IsNullOrWhiteSpace(steamArtworkUrl))
+        // Danach Steam als Fallback.
+        artworkUrl ??= await GetSteamArtworkUrlAsync(
+            game.Title,
+            cancellationToken);
+
+        if (string.IsNullOrWhiteSpace(artworkUrl))
         {
             return null;
         }
 
         bool fallbackDownloaded = await TryDownloadImageAsync(
-            steamArtworkUrl,
+            artworkUrl,
             cachePath,
             cancellationToken);
 
@@ -270,30 +441,29 @@ public sealed class GameArtworkService
         }
     }
 
+
     private async Task<string?> GetXboxImageUrlAsync(
         string productId,
         CancellationToken cancellationToken)
     {
         string requestUrl =
-            "https://displaycatalog.mp.microsoft.com/v7.0/products/" +
-            Uri.EscapeDataString(productId) +
-            "?market=DE&languages=de-DE%2Cen-US%2Cneutral&fieldsTemplate=Details";
+            "https://displaycatalog.mp.microsoft.com/v7.0/products" +
+            "?bigIds=" + Uri.EscapeDataString(productId) +
+            "&actionFilter=Browse" +
+            "&fieldsTemplate=Details" +
+            "&market=DE" +
+            "&languages=de-DE%2Cen-US%2Cneutral";
 
         try
         {
             using HttpResponseMessage response =
-                await HttpClient.GetAsync(
-                    requestUrl,
-                    cancellationToken);
+                await HttpClient.GetAsync(requestUrl, cancellationToken);
 
             if (!response.IsSuccessStatusCode)
-            {
                 return null;
-            }
 
             await using Stream stream =
-                await response.Content.ReadAsStreamAsync(
-                    cancellationToken);
+                await response.Content.ReadAsStreamAsync(cancellationToken);
 
             using JsonDocument document =
                 await JsonDocument.ParseAsync(
@@ -301,77 +471,80 @@ public sealed class GameArtworkService
                     cancellationToken: cancellationToken);
 
             JsonElement root = document.RootElement;
-            JsonElement product = root;
 
-            if (root.TryGetProperty(
-                    "Product",
-                    out JsonElement singleProduct))
-            {
-                product = singleProduct;
-            }
-            else if (root.TryGetProperty(
-                         "Products",
-                         out JsonElement products) &&
-                     products.ValueKind == JsonValueKind.Array &&
-                     products.GetArrayLength() > 0)
-            {
-                product = products[0];
-            }
-
-            if (!product.TryGetProperty(
-                    "LocalizedProperties",
-                    out JsonElement localizedProperties) ||
-                localizedProperties.ValueKind != JsonValueKind.Array ||
-                localizedProperties.GetArrayLength() == 0)
+            if (!root.TryGetProperty("Products", out JsonElement products) ||
+                products.ValueKind != JsonValueKind.Array)
             {
                 return null;
             }
 
-            JsonElement localized = localizedProperties[0];
-
-            if (!localized.TryGetProperty(
-                    "Images",
-                    out JsonElement images) ||
-                images.ValueKind != JsonValueKind.Array)
+            foreach (JsonElement product in products.EnumerateArray())
             {
-                return null;
-            }
-
-            string? fallbackImage = null;
-
-            foreach (JsonElement image in images.EnumerateArray())
-            {
-                if (!image.TryGetProperty(
-                        "ImagePurpose",
-                        out JsonElement purposeElement) ||
-                    !image.TryGetProperty(
-                        "Uri",
-                        out JsonElement uriElement))
+                if (!product.TryGetProperty(
+                        "LocalizedProperties",
+                        out JsonElement localizedProperties) ||
+                    localizedProperties.ValueKind != JsonValueKind.Array)
                 {
                     continue;
                 }
 
-                string? purpose = purposeElement.GetString();
-                string? imageUri = uriElement.GetString();
-
-                if (string.IsNullOrWhiteSpace(imageUri))
+                foreach (JsonElement localized in localizedProperties.EnumerateArray())
                 {
-                    continue;
+                    if (!localized.TryGetProperty(
+                            "Images",
+                            out JsonElement images) ||
+                        images.ValueKind != JsonValueKind.Array)
+                    {
+                        continue;
+                    }
+
+                    string? poster = null;
+                    string? boxArt = null;
+                    string? fallback = null;
+
+                    foreach (JsonElement image in images.EnumerateArray())
+                    {
+                        if (!image.TryGetProperty(
+                                "ImagePurpose",
+                                out JsonElement purposeElement) ||
+                            !image.TryGetProperty(
+                                "Uri",
+                                out JsonElement uriElement))
+                        {
+                            continue;
+                        }
+
+                        string? purpose = purposeElement.GetString();
+                        string? imageUri = uriElement.GetString();
+
+                        if (string.IsNullOrWhiteSpace(imageUri))
+                            continue;
+
+                        string absoluteUrl = imageUri.StartsWith("//")
+                            ? "https:" + imageUri
+                            : imageUri;
+
+                        switch (purpose)
+                        {
+                            case "Poster":
+                                poster ??= absoluteUrl;
+                                break;
+
+                            case "BoxArt":
+                                boxArt ??= absoluteUrl;
+                                break;
+
+                            default:
+                                fallback ??= absoluteUrl;
+                                break;
+                        }
+                    }
+
+                    return poster ?? boxArt ?? fallback;
                 }
-
-                string absoluteUrl = imageUri.StartsWith("//")
-                    ? "https:" + imageUri
-                    : imageUri;
-
-                if (purpose is "Poster" or "BoxArt")
-                {
-                    return absoluteUrl;
-                }
-
-                fallbackImage ??= absoluteUrl;
             }
 
-            return fallbackImage;
+            return null;
         }
         catch (OperationCanceledException)
             when (cancellationToken.IsCancellationRequested)

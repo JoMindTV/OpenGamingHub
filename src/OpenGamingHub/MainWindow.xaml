@@ -8,7 +8,9 @@
         MinWidth="1100"
         MinHeight="700"
         WindowStartupLocation="CenterScreen"
-        Background="#101319"
+        WindowState="Maximized"
+        WindowStyle="None"
+        Background="#020304"
         Foreground="#F4F5F7"
         PreviewKeyDown="Window_PreviewKeyDown"
         Loaded="Window_Loaded"
@@ -18,11 +20,11 @@
 
         <Style x:Key="TopNavButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#AAB2BF"/>
+            <Setter Property="Foreground" Value="#9298A4"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0,0,0,3"/>
-            <Setter Property="Padding" Value="19,17"/>
-            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="Padding" Value="22,18"/>
+            <Setter Property="Margin" Value="4,0"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -36,7 +38,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8,8,0,0"
+                                CornerRadius="7"
                                 Padding="{TemplateBinding Padding}">
 
                             <ContentPresenter
@@ -48,20 +50,83 @@
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="NavBorder"
                                         Property="Background"
-                                        Value="#26364A"/>
+                                        Value="#25191D"/>
                                 <Setter TargetName="NavBorder"
                                         Property="BorderBrush"
-                                        Value="#65A9FF"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                        Value="{StaticResource AccentBrush}"/>
+                                <Setter Property="Foreground"
+                                        Value="{StaticResource TextPrimaryBrush}"/>
                             </Trigger>
 
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="NavBorder"
                                         Property="Background"
-                                        Value="#202833"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                        Value="{StaticResource SurfaceHoverBrush}"/>
+                                <Setter Property="Foreground"
+                                        Value="{StaticResource TextPrimaryBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ModernScrollBar"
+        TargetType="{x:Type ScrollBar}">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#438FE5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="Transparent"
+                                Width="8">
+
+                            <Track x:Name="PART_Track"
+                                    IsDirectionReversed="True">
+
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton
+                                        Command="ScrollBar.PageUpCommand"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+                                </Track.DecreaseRepeatButton>
+
+                                <Track.Thumb>
+                                    <Thumb x:Name="Thumb">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbBorder"
+                                                        Background="#438FE5"
+                                                        CornerRadius="4"
+                                                        Margin="1,2"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver"
+                                                                Value="True">
+                                                        <Setter TargetName="ThumbBorder"
+                                                                Property="Background"
+                                                                Value="#70B2FF"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging"
+                                                                Value="True">
+                                                        <Setter TargetName="ThumbBorder"
+                                                                Property="Background"
+                                                                Value="#91C4FF"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton
+                                        Command="ScrollBar.PageDownCommand"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+                                </Track.IncreaseRepeatButton>
+
+                            </Track>
+                        </Grid>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -69,132 +134,80 @@
 
     </Window.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <!-- Navigation -->
-            <RowDefinition Height="Auto"/>
+    <Grid Background="#020304">
 
+        <Grid.RowDefinitions>
             <!-- Seiteninhalt -->
             <RowDefinition Height="*"/>
 
             <!-- Footer -->
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="0"/>
         </Grid.RowDefinitions>
 
-        <!-- TOP BAR -->
+        <!-- FREISTEHENDE NAVIGATIONSINSEL -->
         <Border Grid.Row="0"
-                Background="#171C24"
-                BorderBrush="#2A303A"
-                BorderThickness="0,0,0,1"
-                Padding="30,12">
+                Panel.ZIndex="10"
+                Background="#11151C"
+                BorderBrush="#292F3A"
+                BorderThickness="1"
+                CornerRadius="18"
+                Padding="8,4"
+                Margin="0,18,0,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top">
 
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
 
-                <!-- Logo -->
-                <StackPanel Grid.Column="0"
-                            Orientation="Horizontal"
-                            VerticalAlignment="Center"
-                            Margin="0,0,35,0">
+                <Button x:Name="OverviewButton"
+                        Style="{StaticResource TopNavButton}"
+                        Content="⌂  Übersicht"
+                        Click="Navigation_Click"/>
 
-                    <Border Width="42"
-                            Height="42"
-                            CornerRadius="12"
-                            Background="{StaticResource AccentBrush}">
+                <Button x:Name="LibraryButton"
+                        Style="{StaticResource TopNavButton}"
+                        Content="▦  Spiele"
+                        Click="Navigation_Click"/>
 
-                        <TextBlock Text="O"
-                                   FontSize="26"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"/>
-                    </Border>
+                <Button x:Name="ControllersButton"
+                        Style="{StaticResource TopNavButton}"
+                        Content="◎  Controller"
+                        Click="Navigation_Click"/>
 
-                    <StackPanel Margin="12,0,0,0"
-                                VerticalAlignment="Center">
+                <Button x:Name="StreamingButton"
+                        Style="{StaticResource TopNavButton}"
+                        Content="⌁  Streaming"
+                        Click="Navigation_Click"/>
 
-                        <TextBlock Text="OpenGamingHub"
-                                   FontSize="17"
-                                   FontWeight="Bold"/>
+                <Button x:Name="SettingsButton"
+                        Style="{StaticResource TopNavButton}"
+                        Content="⚙  Einstellungen"
+                        Click="Navigation_Click"/>
 
-                        <TextBlock Text="PC GAMING CENTER"
-                                   FontSize="9"
-                                   Foreground="#8993A2"/>
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- Horizontale Navigation -->
-                <Border Grid.Column="1"
-                        Background="#11161D"
-                        CornerRadius="12"
-                        Padding="5,0"
-                        VerticalAlignment="Center">
-
-                    <StackPanel Orientation="Horizontal"
-                                HorizontalAlignment="Center">
-
-                        <Button x:Name="OverviewButton"
-                                Style="{StaticResource TopNavButton}"
-                                Content="⌂  Übersicht"
-                                Click="Navigation_Click"/>
-
-                        <Button x:Name="LibraryButton"
-                                Style="{StaticResource TopNavButton}"
-                                Content="▦  Spiele"
-                                Click="Navigation_Click"/>
-
-                        <Button x:Name="ControllersButton"
-                                Style="{StaticResource TopNavButton}"
-                                Content="◎  Controller"
-                                Click="Navigation_Click"/>
-
-                        <Button x:Name="StreamingButton"
-                                Style="{StaticResource TopNavButton}"
-                                Content="⌁  Streaming"
-                                Click="Navigation_Click"/>
-
-                        <Button x:Name="SettingsButton"
-                                Style="{StaticResource TopNavButton}"
-                                Content="⚙  Einstellungen"
-                                Click="Navigation_Click"/>
-
-                    </StackPanel>
-                </Border>
-
-                <!-- Controller Status -->
-                <Border Grid.Column="2"
-                        Background="#222A34"
-                        CornerRadius="20"
-                        Padding="15,10"
-                        Margin="25,0,0,0"
-                        VerticalAlignment="Center">
-
-                    <StackPanel Orientation="Horizontal">
-
-                        <Ellipse Width="9"
-                                 Height="9"
-                                 Fill="#55D68B"
-                                 VerticalAlignment="Center"/>
-
-                        <TextBlock x:Name="ControllerStatus"
-                                   Text="Controller verbunden"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Margin="9,0,0,0"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Border>
-
-            </Grid>
+            </StackPanel>
         </Border>
+        <!-- CONTROLLER-BATTERIEANZEIGE OBEN RECHTS -->
+        <Border x:Name="ControllerBatteryIndicator"
+                Grid.Row="0"
+                Panel.ZIndex="20"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0,18,28,0"
+                Background="#11151C"
+                BorderBrush="#292F3A"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="10,7"
+                Visibility="Collapsed">
 
+            <StackPanel x:Name="ControllerBatteryItems"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"/>
+        </Border>
         <!-- SEITENINHALT -->
         <ContentControl x:Name="PageHost"
-                        Grid.Row="1"
-                        Background="#101319"/>
+                        Grid.Row="0"
+                        Panel.ZIndex="0"
+                        Background="#020304"/>
 
         <!-- FOOTER -->
         <Border Grid.Row="2"
@@ -207,172 +220,293 @@
                        Foreground="#657080"
                        HorizontalAlignment="Center"/>
         </Border>
-
-
+        
         <!-- SPIEL-DETAIL-OVERLAY -->
         <Border x:Name="GameDetailsOverlay"
                 Grid.Row="0"
-                Grid.Column="0"
                 Grid.RowSpan="3"
                 Panel.ZIndex="100"
                 Visibility="Collapsed"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch"
                 Background="#99080C12">
 
-            <Grid HorizontalAlignment="Stretch"
-                  VerticalAlignment="Stretch">
+        <Border x:Name="DetailCard"
+                Margin="35"
+                MaxWidth="1600"
+                MaxHeight="1000"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Background="#101722"
+                CornerRadius="18"
+                ClipToBounds="True">
 
-                <Border Width="1300"
-                        Height="700"
-                        MaxWidth="1450"
-                        MaxHeight="850"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Background="#101722"
-                        CornerRadius="0"
-                        Padding="45">
+            <Border.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="DetailCardScale"
+                                    ScaleX="0.94"
+                                    ScaleY="0.94"/>
+                    <TranslateTransform x:Name="DetailCardTranslate"
+                                        Y="35"/>
+                </TransformGroup>
+            </Border.RenderTransform>
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="0.9*"/>
-                            <ColumnDefinition Width="1.1*"/>
-                        </Grid.ColumnDefinitions>
+            <Grid>
 
-                        <!-- SPIEL-ARTWORK -->
-                        <Grid Grid.Column="0"
-                              Background="#202630">
+                <!-- FESTER ZURÜCK-BUTTON -->
+                <Button Content="B   ZURÜCK"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,18,30,0"
+                        Panel.ZIndex="10"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderBrush="Transparent"
+                        BorderThickness="0"
+                        Padding="16,9"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        Click="BackToGameDetails_Click"
+                        Focusable="False"/>
+
+                <!-- SCROLLBARER INHALT -->
+                <ScrollViewer x:Name="DetailScrollViewer"
+                            VerticalScrollBarVisibility="Auto"
+                            HorizontalScrollBarVisibility="Disabled"
+                            Style="{StaticResource {x:Type ScrollViewer}}">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="{x:Type ScrollBar}"
+                            BasedOn="{StaticResource ModernScrollBar}"/>
+                    </ScrollViewer.Resources>
+
+                    <StackPanel>
+
+                        <!-- HERO: GROSSES ARTWORK -->
+                        <Grid Height="{Binding ActualHeight, ElementName=DetailCard}"
+                            ClipToBounds="True">
 
                             <Image x:Name="DetailArtwork"
-                                   Stretch="Uniform"
-                                   HorizontalAlignment="Stretch"
-                                   VerticalAlignment="Stretch"/>
+                                Stretch="UniformToFill"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"/>
 
-                            <Border VerticalAlignment="Bottom"
-                                    Height="180">
+                            <!-- Dunkler Verlauf -->
+                            <Border>
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0"
-                                                         EndPoint="0,1">
-                                        <GradientStop Color="#00000000"
-                                                      Offset="0"/>
-                                        <GradientStop Color="#D9000000"
-                                                      Offset="1"/>
+                                                        EndPoint="0,1">
+                                        <GradientStop Color="#11000000" Offset="0"/>
+                                        <GradientStop Color="#22000000" Offset="0.35"/>
+                                        <GradientStop Color="#66000000" Offset="0.65"/>
+                                        <GradientStop Color="#EE101319" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
                             </Border>
-                        </Grid>
-                        
-                        <!-- SPIEL-INFORMATIONEN -->
-                        <Border Grid.Column="1"
-                                Background="#171D27"
-                                Padding="48,42">
 
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <!-- Überschrift -->
-                                    <RowDefinition Height="Auto"/>
+                            <!-- TITEL UND AKTIONEN -->
+                            <StackPanel VerticalAlignment="Bottom"
+                                        HorizontalAlignment="Left"
+                                        Margin="45,0,45,45">
 
-                                    <!-- Spieltitel -->
-                                    <RowDefinition Height="Auto"/>
-
-                                    <!-- Plattform und Genre -->
-                                    <RowDefinition Height="Auto"/>
-
-                                    <!-- Beschreibung -->
-                                    <RowDefinition Height="*"/>
-
-                                    <!-- Spiel starten -->
-                                    <RowDefinition Height="Auto"/>
-
-                                    <!-- Status -->
-                                    <RowDefinition Height="Auto"/>
-
-                                    <!-- Controller-Hinweis -->
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0"
-                                          Text="SPIELDETAILS"
-                                          FontSize="11"
-                                          FontWeight="Bold"
-                                          Foreground="#65A9FF"
-                                          Margin="0,0,0,18"/>
+                                <!-- SPIELTITEL -->
+                                <TextBlock Text="SPIELDETAILS"
+                                        FontSize="12"
+                                        FontWeight="Bold"
+                                        Foreground="#83B9FF"
+                                        Margin="0,0,0,10"/>
 
                                 <TextBlock x:Name="DetailTitle"
-                                          Grid.Row="1"
-                                          FontSize="38"
-                                          FontWeight="Bold"
-                                          Foreground="White"
-                                          TextWrapping="Wrap"
-                                          Margin="0,0,0,16"/>
+                                        FontSize="46"
+                                        FontWeight="Bold"
+                                        Foreground="White"
+                                        TextWrapping="Wrap"
+                                        MaxWidth="1100"
+                                        Margin="0,0,0,12"/>
 
-                                <StackPanel Grid.Row="2"
-                                            Orientation="Horizontal"
-                                            Margin="0,0,0,28">
+                                <!-- PLATTFORM UND GENRE -->
+                                <StackPanel Orientation="Horizontal"
+                                            Margin="0,0,0,24">
 
                                     <TextBlock x:Name="DetailPlatform"
-                                              Foreground="#65A9FF"
-                                              FontSize="12"
-                                              FontWeight="Bold"/>
+                                            FontSize="13"
+                                            FontWeight="Bold"
+                                            Foreground="#83B9FF"/>
 
                                     <TextBlock Text="   •   "
-                                              Foreground="#657080"/>
+                                            FontSize="13"
+                                            Foreground="#AAB4C2"/>
 
                                     <TextBlock x:Name="DetailGenre"
-                                              Foreground="#AAB2BF"
-                                              FontSize="12"/>
+                                            FontSize="13"
+                                            Foreground="#FFFFFF"/>
+
                                 </StackPanel>
 
-                                <!-- BESCHREIBUNG -->
-                                <ScrollViewer Grid.Row="3"
-                                              Margin="0,0,0,20"
-                                              VerticalScrollBarVisibility="Auto"
-                                              HorizontalScrollBarVisibility="Disabled">
+                                <!-- SPIELEN-BUTTON LINKS, STATISTIKEN RECHTS -->
+                                <StackPanel Orientation="Horizontal"
+                                            VerticalAlignment="Center">
 
-                                    <TextBlock x:Name="DetailDescription"
-                                              FontSize="15"
-                                              LineHeight="25"
-                                              Foreground="#C3CBD5"
-                                              TextWrapping="Wrap"/>
-                                </ScrollViewer>
+                                    <!-- SPIELEN-BUTTON -->
+                                    <StackPanel VerticalAlignment="Center"
+                                                Margin="0,0,40,0">
 
-                                <!-- SPIELEN -->
-                                <Button x:Name="PlayGameButton"
-                                        Grid.Row="4"
-                                        Content="SPIELEN"
-                                        Width="220"
-                                        Height="55"
-                                        HorizontalAlignment="Left"
-                                        VerticalAlignment="Center"
-                                        Background="#347FCB"
-                                        Foreground="White"
-                                        BorderThickness="0"
-                                        FontSize="15"
+                                        <Button x:Name="PlayGameButton"
+                                                Content="SPIELEN"
+                                                Width="245"
+                                                Height="62"
+                                                Background="#EC0785"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                FontSize="18"
+                                                FontWeight="Bold"
+                                                Cursor="Hand"
+                                                Click="PlayGameButton_Click"
+                                                Focusable="True">
+
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="ButtonBorder"
+                                                            Background="{TemplateBinding Background}"
+                                                            CornerRadius="30">
+
+                                                        <ContentPresenter
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"/>
+                                                    </Border>
+
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsKeyboardFocused" Value="True">
+                                                            <Setter TargetName="ButtonBorder"
+                                                                    Property="Background"
+                                                                    Value="#FF35A1"/>
+                                                            <Setter TargetName="ButtonBorder"
+                                                                    Property="BorderBrush"
+                                                                    Value="White"/>
+                                                            <Setter TargetName="ButtonBorder"
+                                                                    Property="BorderThickness"
+                                                                    Value="2"/>
+                                                        </Trigger>
+
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="ButtonBorder"
+                                                                    Property="Background"
+                                                                    Value="#FF35A1"/>
+                                                        </Trigger>
+
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter TargetName="ButtonBorder"
+                                                                    Property="Background"
+                                                                    Value="#C90070"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+
+                                        <TextBlock x:Name="DetailActionStatus"
+                                                FontSize="12"
+                                                Foreground="#D0D7E2"
+                                                Margin="5,10,0,0"
+                                                TextWrapping="Wrap"/>
+                                    </StackPanel>
+
+                                    <!-- SPIELZEIT -->
+                                    <StackPanel Width="160"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,25,0">
+
+                                        <TextBlock Text="SPIELZEIT"
+                                                FontSize="10"
+                                                FontWeight="Bold"
+                                                Foreground="#AAB4C2"/>
+
+                                        <TextBlock x:Name="DetailPlaytime"
+                                                Text="Noch keine Daten"
+                                                FontSize="16"
+                                                Foreground="White"
+                                                Margin="0,7,0,0"/>
+                                    </StackPanel>
+
+                                    <!-- ZULETZT GESPIELT -->
+                                    <StackPanel Width="180"
+                                                VerticalAlignment="Center">
+
+                                        <TextBlock Text="ZULETZT GESPIELT"
+                                                FontSize="10"
+                                                FontWeight="Bold"
+                                                Foreground="#AAB4C2"/>
+
+                                        <TextBlock x:Name="DetailLastPlayed"
+                                                Text="Noch keine Daten"
+                                                FontSize="16"
+                                                Foreground="White"
+                                                Margin="0,7,0,0"/>
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- INFORMATIONEN UNTER DEM ARTWORK -->
+                        <Grid Margin="55,45,55,65">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- BESCHREIBUNG -->
+                            <StackPanel Grid.Column="0"
+                                        Margin="0,0,60,0">
+
+                                <TextBlock Text="ÜBER DAS SPIEL"
+                                        FontSize="13"
                                         FontWeight="Bold"
-                                        Cursor="Hand"
-                                        Click="PlayGameButton_Click"
-                                        Margin="0,15,0,15"/>
+                                        Foreground="#83B9FF"
+                                        Margin="0,0,0,20"/>
 
-                                <!-- STATUS -->
-                                <TextBlock x:Name="DetailActionStatus"
-                                          Grid.Row="5"
-                                          Foreground="#65A9FF"
-                                          FontSize="12"
-                                          Margin="0,0,0,12"/>
+                                <TextBlock x:Name="DetailDescription"
+                                        FontSize="16"
+                                        LineHeight="27"
+                                        Foreground="#C3CBD5"
+                                        TextWrapping="Wrap"/>
+                            </StackPanel>
 
-                                <!-- CONTROLLER-HINWEIS -->
-                                <TextBlock Grid.Row="6"
-                                          Text="A  AUSWÄHLEN       B  ZURÜCK"
-                                          FontSize="11"
-                                          FontWeight="SemiBold"
-                                          Foreground="#778496"
-                                          Margin="0,5,0,0"/>
+                            <!-- WEITERE INFORMATIONEN -->
+                            <StackPanel Grid.Column="1">
 
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </Border>
+                                <TextBlock Text="INFORMATIONEN"
+                                        FontSize="13"
+                                        FontWeight="Bold"
+                                        Foreground="#83B9FF"
+                                        Margin="0,0,0,20"/>
+
+                                <TextBlock Text="PLATTFORM"
+                                        FontSize="10"
+                                        FontWeight="Bold"
+                                        Foreground="#778496"/>
+
+                                <TextBlock x:Name="DetailPlatformInfo"
+                                        FontSize="15"
+                                        Foreground="White"
+                                        Margin="0,5,0,22"/>
+
+                                <TextBlock Text="GENRE"
+                                        FontSize="10"
+                                        FontWeight="Bold"
+                                        Foreground="#778496"/>
+
+                                <TextBlock x:Name="DetailGenreInfo"
+                                        FontSize="15"
+                                        Foreground="White"
+                                        Margin="0,5,0,22"/>
+
+                            </StackPanel>
+                        </Grid>
+
+                    </StackPanel>
+                </ScrollViewer>
             </Grid>
+            </Border>
         </Border>
     </Grid>
 </Window>

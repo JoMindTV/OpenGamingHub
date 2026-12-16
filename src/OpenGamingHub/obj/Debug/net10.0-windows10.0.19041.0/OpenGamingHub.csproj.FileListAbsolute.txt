@@ -22,8 +22,6 @@ E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\OpenGamingHub.pdb
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\OpenGamingHub.genruntimeconfig.cache
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\ref\OpenGamingHub.dll
-E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Views\OvervierwView.baml
-E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Views\OvervierwView.g.cs
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Views\ControllersView.baml
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Views\LibraryView.baml
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Views\SettingsView.baml
@@ -48,3 +46,6 @@ E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\bin\Debug\net10.0-windows10.
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\bin\Debug\net10.0-windows10.0.19041.0\System.CodeDom.dll
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\bin\Debug\net10.0-windows10.0.19041.0\System.Management.dll
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win\lib\net10.0\System.Management.dll
+E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Themes\Colors.baml
+E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Views\OverviewView.baml
+E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Views\OverviewView.g.cs
