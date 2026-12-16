@@ -42,8 +42,8 @@ public partial class LibraryView : UserControl
             List<Game> games =
                 await libraryService.GetAllGamesAsync();
 
-            // Demo-Spiele vorerst ergänzen, sofern sie
-            // noch nicht durch einen Scanner erkannt wurden.
+            /*  Demo-Spiele vorerst ergänzen, sofern sie
+                noch nicht durch einen Scanner erkannt wurden.
             foreach (Game demoGame in DemoGames.All)
             {
                 bool exists = games.Any(game =>
@@ -60,6 +60,7 @@ public partial class LibraryView : UserControl
                     games.Add(demoGame);
                 }
             }
+            */
 
             foreach (Game game in games.OrderBy(
                 game => game.Title,
