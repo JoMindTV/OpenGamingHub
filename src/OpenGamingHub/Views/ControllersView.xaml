@@ -6,21 +6,12 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="48,38,48,35">
 
-            <TextBlock Text="EINGABE UND STEUERUNG"
-                       FontSize="11"
-                       FontWeight="Bold"
-                       Foreground="#E53945"/>
 
             <TextBlock Text="Controller"
                        FontSize="36"
                        FontWeight="Bold"
                        Foreground="#F5F5F7"
                        Margin="0,9,0,8"/>
-
-            <TextBlock Text="Angeschlossene Controller und deren Status."
-                       FontSize="15"
-                       Foreground="#9298A4"
-                       Margin="0,0,0,30"/>
 
             <TextBlock Text="ERKANNTE CONTROLLER"
                        FontSize="11"
@@ -133,6 +124,143 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Button x:Name="ProfileEditorButton"
+                Content="PROFIL-EDITOR ÖFFNEN"
+                Height="54"
+                Margin="0,10,0,24"
+                Background="#E53945"
+                Foreground="White"
+                FontWeight="Bold"
+                FontSize="14"
+                BorderThickness="0"
+                Cursor="Hand"
+                Click="OpenProfileEditor_Click"/>
+
+            <TextBlock Text="CONTROLLER-PROFILE"
+                    FontSize="13"
+                    FontWeight="Bold"
+                    Foreground="#9298A4"
+                    Margin="0,28,0,12"/>
+
+            <Border Background="#11151C"
+                    BorderBrush="#292F3A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="22">
+
+                <StackPanel>
+
+                    <TextBlock Text="Profil zuweisen"
+                            FontSize="20"
+                            FontWeight="Bold"
+                            Foreground="#F5F5F7"
+                            Margin="0,0,0,20"/>
+
+                    <TextBlock Text="CONTROLLER"
+                            FontSize="11"
+                            FontWeight="Bold"
+                            Foreground="#9298A4"
+                            Margin="0,0,0,8"/>
+
+                    <Button x:Name="ControllerSelectButton"
+                            Height="58"
+                            Background="#191E27"
+                            Foreground="#F5F5F7"
+                            BorderBrush="#E53945"
+                            BorderThickness="1"
+                            HorizontalContentAlignment="Stretch"
+                            Padding="14"
+                            Cursor="Hand">
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="ControllerSelectedText"
+                                    Text="Controller auswählen"
+                                    FontSize="15"
+                                    FontWeight="SemiBold"
+                                    Foreground="#F5F5F7"
+                                    VerticalAlignment="Center"/>
+
+                            <TextBlock Grid.Column="1"
+                                    Text="▼"
+                                    Foreground="#E53945"
+                                    FontSize="16"
+                                    VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+
+                    <StackPanel x:Name="ControllerOptionsPanel"
+                                Visibility="Collapsed"
+                                Background="#191E27"
+                                Margin="0,4,0,16"/>
+
+                    <TextBlock Text="PROFIL"
+                            FontSize="11"
+                            FontWeight="Bold"
+                            Foreground="#9298A4"
+                            Margin="0,20,0,8"/>
+
+                    <Button x:Name="ProfileSelectButton"
+                            Height="58"
+                            Background="#191E27"
+                            Foreground="#F5F5F7"
+                            BorderBrush="#292F3A"
+                            BorderThickness="1"
+                            HorizontalContentAlignment="Stretch"
+                            Padding="14"
+                            Cursor="Hand">
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="ProfileSelectedText"
+                                    Text="Profil auswählen"
+                                    FontSize="15"
+                                    FontWeight="SemiBold"
+                                    Foreground="#F5F5F7"
+                                    VerticalAlignment="Center"/>
+
+                            <TextBlock Grid.Column="1"
+                                    Text="▼"
+                                    Foreground="#E53945"
+                                    FontSize="16"
+                                    VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+
+                    <StackPanel x:Name="ProfileOptionsPanel"
+                                Visibility="Collapsed"
+                                Background="#191E27"
+                                Margin="0,4,0,16"/>
+
+                    <Button x:Name="ApplyProfileButton"
+                            Content="PROFIL ANWENDEN"
+                            Height="54"
+                            Margin="0,24,0,0"
+                            Background="#E53945"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            FontSize="14"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="ApplyProfileButton_Click"/>
+
+                    <TextBlock x:Name="ProfileStatusTextBlock"
+                            Text="Profile werden geladen ..."
+                            Foreground="#9298A4"
+                            FontSize="12"
+                            Margin="0,14,0,0"
+                            TextWrapping="Wrap"/>
+
+                </StackPanel>
+            </Border>
 
             <Border x:Name="EmptyState"
                     Background="#11151C"

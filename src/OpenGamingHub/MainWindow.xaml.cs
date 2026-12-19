@@ -44,6 +44,7 @@ public partial class MainWindow : Window
     private int _selectedPageIndex;
     private bool _isGameDetailsOpen;
     private Game? _selectedGame;
+    private readonly ProfileEditorView _profileEditorView;
     private async void ControllerStatusTimer_Tick(
         object? sender,
         EventArgs e)
@@ -417,6 +418,9 @@ public partial class MainWindow : Window
         var overviewPage = new OverviewView();
         var libraryPage = new LibraryView();
         var controllersPage = new ControllersView();
+        _profileEditorView = new ProfileEditorView();
+        _profileEditorView.BackRequested += CloseProfileEditor;
+        controllersPage.OpenProfileEditorRequested += OpenProfileEditor;
         var streamingPage = new StreamingView();
         var settingsPage = new SettingsView();
 
@@ -461,7 +465,54 @@ public partial class MainWindow : Window
 
         _controllerStatusTimer.Tick += ControllerStatusTimer_Tick;
     }
+    private void OpenProfileEditor()
+    {
+        if (!_inputEnabled)
+            return;
 
+        PageHost.Content = _profileEditorView;
+
+        Dispatcher.BeginInvoke(
+            DispatcherPriority.Loaded,
+            new Action(() =>
+            {
+                UpdateProfileEditorElements();
+
+                if (_pageElements.Length > 0)
+                    FocusPageElement(0);
+            }));
+    }
+    private void UpdateProfileEditorElements()
+    {
+        _pageElements = FindVisualChildren<FrameworkElement>(
+                _profileEditorView)
+            .Where(element =>
+                element.Focusable &&
+                element.IsVisible &&
+                element.IsEnabled &&
+                element is not ScrollViewer)
+            .Cast<UIElement>()
+            .ToArray();
+
+        _selectedPageIndex = 0;
+    }
+    private void CloseProfileEditor()
+    {
+        if (!_inputEnabled)
+            return;
+
+        PageHost.Content = _pages[_selectedTabIndex];
+
+        Dispatcher.BeginInvoke(
+            DispatcherPriority.Loaded,
+            new Action(() =>
+            {
+                UpdatePageElements();
+
+                if (_pageElements.Length > 0)
+                    FocusPageElement(0);
+            }));
+    }
     private void ShowGameDetails(Game game)
     {
         if (!_inputEnabled)
@@ -1230,6 +1281,7 @@ public partial class MainWindow : Window
     {
         if (!_inputEnabled)
             return;
+
         if (_isGameDetailsOpen)
         {
             switch (command)
@@ -1246,6 +1298,26 @@ public partial class MainWindow : Window
 
             return;
         }
+
+        // Profil-Editor: B bzw. Zurück schließt den Editor.
+        if (PageHost.Content is ProfileEditorView)
+        {
+            if (command == ControllerCommand.Back)
+            {
+                CloseProfileEditor();
+            }
+
+            return;
+        }
+
+        // Controller-Eingaben an die Controller-Seite weitergeben.
+        if (_selectedTabIndex == 2 &&
+            PageHost.Content is ControllersView controllersView &&
+            controllersView.HandleControllerCommand(command))
+        {
+            return;
+        }
+
         switch (command)
         {
             case ControllerCommand.PreviousSection:
@@ -1308,6 +1380,9 @@ public partial class MainWindow : Window
 
     private void ScrollTimer_Tick(object? sender, EventArgs e)
     {
+        if (!_inputEnabled)
+            return;
+
         double scrollAxis = _navigation.RightStickScroll;
 
         if (Math.Abs(scrollAxis) < 0.01)
@@ -1319,11 +1394,14 @@ public partial class MainWindow : Window
         {
             scrollViewer = DetailScrollViewer;
         }
-        else
+        else if (PageHost.Content is UserControl currentPage)
         {
             scrollViewer = FindVisualChildren<ScrollViewer>(
-                _pages[_selectedTabIndex])
-                .FirstOrDefault();
+                currentPage).FirstOrDefault();
+        }
+        else
+        {
+            return;
         }
 
         if (scrollViewer is null)

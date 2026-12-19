@@ -49,3 +49,5 @@ E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\bin\Debug\net10.0-windows10.
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Themes\Colors.baml
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Views\OverviewView.baml
 E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Views\OverviewView.g.cs
+E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Views\ProfileEditorView.baml
+E:\Projekte VS Code\OpenGamingHub\src\OpenGamingHub\obj\Debug\net10.0-windows10.0.19041.0\Views\ProfileEditorView.g.cs

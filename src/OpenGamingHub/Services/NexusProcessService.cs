@@ -24,11 +24,14 @@ public sealed class NexusProcessService
     private bool _stopping;
     private int _restartAttempts;
 
-    private string ExecutablePath => Path.Combine(
-        Environment.CurrentDirectory,
-        "External",
-        "DS4Windows Nexus",
-        "DS4Windows.exe");
+    private string ExecutablePath => Path.GetFullPath(
+        Path.Combine(
+            Environment.CurrentDirectory,
+            "..",
+            "..",
+            "External",
+            "DS4Windows Nexus",
+            "DS4Windows.exe"));
 
     public async Task StartAsync()
     {
